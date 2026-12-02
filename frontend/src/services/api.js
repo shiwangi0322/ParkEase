@@ -1,5 +1,8 @@
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
-
+const BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env.VITE_API_URL ||
+  "https://parkease-1-ys0b.onrender.com"
+).replace(/\/$/, "");
 /* ---- Session helpers ---- */
 
 export function getToken() {

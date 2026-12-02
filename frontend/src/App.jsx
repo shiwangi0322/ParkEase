@@ -4,10 +4,10 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import MyBookings from "./pages/MyBookings";
 import Vehicles from "./pages/Vehicles";
-import Splash from "./pages/Splash";
 import Explore from "./pages/Explore";
 import ParkingDetails from "./pages/ParkingDetails";
 import Settings from "./pages/Settings";
+import NewHome from "./pages/NewHome";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { getToken } from "./services/api";
 
@@ -20,15 +20,16 @@ function PublicRoute({ children }) {
 }
 
 function RootRedirect() {
-  const token = getToken();
-  // Logged-in users skip straight to the dashboard, as before.
-  if (token) return <Navigate to="/dashboard" replace />;
-  return <Splash />;
+  // The public landing page is always the first page for every visitor.
+  return <NewHome />;
 }
 
 function App() {
   return (
     <Routes>
+      {/* Independent premium landing page */}
+      <Route path="/new-home" element={<NewHome />} />
+
       {/* Public routes — redirect authenticated users to dashboard */}
       <Route
         path="/login"

@@ -1,450 +1,1051 @@
-.explore-search {
+.page-content.explore-page-content {
+  width: min(100% - 56px, 1440px);
+  max-width: none;
+  padding: 38px 0 72px;
+}
+
+.explore-hero {
+  position: relative;
+  display: flex;
+  min-height: 252px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 38px 48px;
+  overflow: hidden;
+  border: 1px solid rgba(126, 171, 255, 0.16);
+  border-radius: 26px;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 86% 16%, rgba(37, 99, 235, 0.34), transparent 34%),
+    linear-gradient(118deg, #081426 0%, #102b50 62%, #123a73 100%);
+  box-shadow: 0 22px 48px rgba(8, 20, 38, 0.15);
+}
+
+.explore-hero-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+}
+
+.explore-eyebrow,
+.explore-section-eyebrow {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border: 1px solid #dfeaf5;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.96);
-  color: var(--text-muted);
-  margin-bottom: 18px;
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+  gap: 8px;
+  margin: 0 0 12px;
+  color: #a9c5ff;
+  font: 700 10px/1.3 Inter, sans-serif;
+  letter-spacing: 0.16em;
+}
+
+.explore-eyebrow svg {
+  color: #7eabff;
+}
+
+.explore-hero h1 {
+  max-width: 700px;
+  margin: 0;
+  color: #fff;
+  font: 750 clamp(34px, 4vw, 48px)/1.1 Manrope, sans-serif;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.explore-hero-subtitle {
+  max-width: 520px;
+  margin: 13px 0 0;
+  color: rgba(235, 242, 255, 0.76);
+  font: 400 14px/1.7 Inter, sans-serif;
+}
+
+.explore-hero-art {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: 42%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.explore-hero-orbit {
+  position: absolute;
+  display: block;
+  border: 1px solid rgba(189, 210, 255, 0.15);
+  border-radius: 50%;
+}
+
+.explore-hero-orbit--one {
+  top: -150px;
+  right: 20px;
+  width: 420px;
+  height: 420px;
+}
+
+.explore-hero-orbit--two {
+  top: -80px;
+  right: 90px;
+  width: 280px;
+  height: 280px;
+  border-color: rgba(189, 210, 255, 0.22);
+}
+
+.explore-hero-pin {
+  position: absolute;
+  top: 50%;
+  right: 25%;
+  display: grid;
+  width: 62px;
+  height: 62px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #4f8dff, #1555ce);
+  color: #fff;
+  box-shadow: 0 14px 34px rgba(4, 14, 33, 0.32), 0 0 40px rgba(61, 130, 255, 0.33);
+  transform: translateY(-50%) rotate(-7deg);
+}
+
+.explore-controls {
+  position: relative;
+  z-index: 2;
+  margin: -22px 24px 30px;
+  padding: 15px;
+  border: 1px solid rgba(226, 232, 240, 0.92);
+  border-radius: 19px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 18px 42px rgba(21, 43, 79, 0.1);
+}
+
+.explore-search {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border: 1px solid #e1e8f2;
+  border-radius: 12px;
+  background: #f9fbfe;
+  color: #2563eb;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.explore-search:focus-within {
+  border-color: #93b4ff;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
 }
 
 .explore-search-input {
-  flex: 1;
-  border: none;
-  outline: none;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
   background: transparent;
-  font-size: 14px;
-  color: var(--text);
+  color: #16243c;
+  font: 500 14px/1.45 Inter, sans-serif;
 }
-.explore-search-input::placeholder { color: var(--text-muted); }
+
+.explore-search-input::placeholder {
+  color: #8a98ad;
+}
+
+.explore-search-clear {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: #edf3fd;
+  color: #60718a;
+  cursor: pointer;
+  font: 400 21px/1 Inter, sans-serif;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.explore-search-clear:hover {
+  background: #e0ebff;
+  color: #1d4ed8;
+}
+
+.explore-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 14px 3px 1px;
+}
+
+.explore-filter-label {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+  color: #65748b;
+  font: 650 12px/1.4 Inter, sans-serif;
+}
+
+.explore-filter-label svg {
+  color: #8090a7;
+}
 
 .explore-filters {
   display: flex;
-  gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 22px;
+  gap: 8px;
 }
 
 .explore-filter-chip {
-  padding: 9px 16px;
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 13px;
+  border: 1px solid #e3eaf4;
   border-radius: 999px;
-  border: 1px solid #dfeaf5;
-  background: rgba(255, 255, 255, 0.9);
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  transition: all 180ms ease;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02);
+  background: #fff;
+  color: #53647d;
+  cursor: pointer;
+  font: 600 12px/1.3 Inter, sans-serif;
+  white-space: nowrap;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.explore-filter-chip svg {
+  color: #7385a0;
+  transition: color 160ms ease;
 }
 
 .explore-filter-chip:hover {
-  border-color: #bfdbfe;
   transform: translateY(-1px);
+  border-color: #bfd0f1;
+  background: #f8faff;
+  color: #18325b;
+}
+
+.explore-filter-chip:hover svg {
+  color: #2563eb;
 }
 
 .explore-filter-chip-active {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  border-color: transparent;
-  color: #ffffff;
-  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.2);
+}
+
+.explore-filter-chip-active svg,
+.explore-filter-chip-active:hover svg {
+  color: #fff;
+}
+
+.explore-filter-chip-active:hover {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  color: #fff;
+}
+
+.explore-filter-chip:focus-visible,
+.explore-search-clear:focus-visible,
+.explore-retry-btn:focus-visible,
+.parking-card-details-btn:focus-visible {
+  outline: 3px solid #9dbbff;
+  outline-offset: 3px;
+}
+
+.explore-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(420px, 1.06fr);
+  align-items: start;
+  gap: 25px;
+}
+
+.explore-layout-list {
+  min-width: 0;
+}
+
+.explore-results-heading,
+.explore-map-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 15px;
+}
+
+.explore-section-eyebrow {
+  margin-bottom: 5px;
+  color: #8290a4;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+}
+
+.explore-results-heading h2,
+.explore-map-heading h2 {
+  margin: 0;
+  color: #111d32;
+  font: 720 20px/1.3 Manrope, sans-serif;
+  letter-spacing: -0.035em;
+}
+
+.explore-results-count {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border: 1px solid #e0e8f3;
+  border-radius: 999px;
+  background: #fff;
+  color: #62728a;
+  font: 600 11px/1.25 Inter, sans-serif;
 }
 
 .explore-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: 14px;
 }
 
-@media (max-width: 1024px) {
-  .explore-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (max-width: 640px) {
-  .explore-filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .explore-filters::-webkit-scrollbar { display: none; }
-
-  .explore-filter-chip {
-    white-space: nowrap;
-  }
-
-  .explore-list { grid-template-columns: 1fr; }
-}
-
-/* =========================================================
-   PARKING CARD (Explore grid) — Night Garage palette, no green
-   ========================================================= */
 .parking-card {
   display: flex;
-  flex-direction: column;
-  background: #FFFFFF;
-  border: 1px solid #e2e8f0;
-  border-radius: 18px;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
+  min-width: 0;
+  min-height: 190px;
   overflow: hidden;
+  border: 1px solid #e3e9f2;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(15, 36, 68, 0.045);
   cursor: pointer;
-  transition: box-shadow 180ms ease, border-color 180ms ease, transform 180ms ease;
   text-align: left;
+  transition: transform 190ms ease, border-color 190ms ease, box-shadow 190ms ease;
 }
 
 .parking-card:hover {
-  box-shadow: 0 14px 26px rgba(15, 23, 42, 0.08);
-  border-color: #bfdbfe;
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  border-color: #c5d5f1;
+  box-shadow: 0 16px 34px rgba(15, 36, 68, 0.11);
 }
 
 .parking-card:focus-visible {
-  outline: 2px solid #0891B2;
-  outline-offset: 2px;
+  outline: 3px solid #83a9f8;
+  outline-offset: 3px;
 }
 
 .parking-card-image-wrap {
   position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #F1F1F1;
+  width: 205px;
+  min-height: 190px;
+  flex: 0 0 auto;
   overflow: hidden;
+  background: #dce5f2;
 }
 
 .parking-card-image {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
+  transition: transform 350ms ease;
+}
+
+.parking-card:hover .parking-card-image {
+  transform: scale(1.045);
+}
+
+.parking-card-image-shade {
+  position: absolute;
+  inset: 36% 0 0;
+  background: linear-gradient(0deg, rgba(6, 18, 38, 0.3), transparent);
+  pointer-events: none;
 }
 
 .parking-card-availability-badge {
   position: absolute;
+  z-index: 1;
   top: 12px;
-  right: 12px;
-  padding: 5px 10px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: calc(100% - 24px);
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  color: #FFFFFF;
-  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
-  box-shadow: 0 6px 12px rgba(16, 185, 129, 0.2);
+  background: rgba(14, 95, 62, 0.89);
+  color: #fff;
+  font: 650 10px/1.2 Inter, sans-serif;
+  backdrop-filter: blur(8px);
+}
+
+.parking-card-status-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #8ff0bd;
+  box-shadow: 0 0 0 3px rgba(143, 240, 189, 0.15);
 }
 
 .parking-card-availability-badge-full {
-  background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
-  box-shadow: 0 6px 12px rgba(239, 68, 68, 0.18);
+  background: rgba(153, 44, 49, 0.9);
+}
+
+.parking-card-availability-badge-full .parking-card-status-dot {
+  background: #ffb6b9;
+  box-shadow: 0 0 0 3px rgba(255, 182, 185, 0.14);
 }
 
 .parking-card-body {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px 16px 18px;
+  min-width: 0;
   flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 17px 18px 15px;
+}
+
+.parking-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.parking-card-title-group {
+  min-width: 0;
+}
+
+.parking-card-kicker {
+  display: block;
+  margin-bottom: 5px;
+  color: #8a98ad;
+  font: 700 9px/1.3 Inter, sans-serif;
+  letter-spacing: 0.13em;
 }
 
 .parking-card-name {
+  display: -webkit-box;
   margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  color: #0f172a;
-  line-height: 1.3;
-  white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  color: #14213a;
+  font: 700 16px/1.35 Manrope, sans-serif;
+  letter-spacing: -0.025em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .parking-card-location {
   display: flex;
-  align-items: center;
+  min-width: 0;
+  align-items: flex-start;
   gap: 6px;
-  font-size: 12px;
-  color: #57534E;
-  white-space: nowrap;
+  color: #687890;
+  font: 400 11px/1.5 Inter, sans-serif;
+}
+
+.parking-card-location > svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: #8b9bb3;
+}
+
+.parking-card-location > span:first-of-type {
+  display: -webkit-box;
+  min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .parking-card-distance {
-  color: #A8A29E;
-  flex-shrink: 0;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #f1f5fb;
+  color: #53647d;
+  font: 600 10px/1.25 Inter, sans-serif;
+  white-space: nowrap;
 }
 
 .parking-card-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid #edf2f7;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid #edf1f6;
+}
+
+.parking-card-price {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 3px;
 }
 
 .parking-card-price-value {
-  font-size: 17px;
-  font-weight: 700;
-  color: #0f172a;
+  color: #14213a;
+  font: 750 20px/1 Manrope, sans-serif;
+  letter-spacing: -0.04em;
 }
 
 .parking-card-price-unit {
-  font-size: 12px;
-  color: #57534E;
-  margin-left: 2px;
+  color: #78879b;
+  font: 500 11px/1.3 Inter, sans-serif;
+  white-space: nowrap;
 }
 
 .parking-card-details-btn {
-  padding: 8px 14px;
-  font-size: 12.5px;
-  flex-shrink: 0;
-  border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.12);
-}
-
-.explore-lot-card {
-  display: flex;
+  display: inline-flex;
+  min-height: 37px;
+  flex: 0 0 auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-  padding: 16px 18px;
-  text-align: left;
-  background: var(--surface);
-  transition: box-shadow var(--transition), border-color var(--transition);
-}
-
-.explore-lot-card:hover {
-  box-shadow: var(--shadow-sm);
-  border-color: var(--border-strong);
-}
-
-.explore-lot-address {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-top: 4px;
-}
-
-.explore-lot-distance {
-  color: var(--text-muted);
-}
-
-/* Image-first parking cards */
-.parking-card {
-  min-height: 100%;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
-}
-
-.parking-card:hover {
-  transform: translateY(-2px);
-  border-color: #bfdbfe;
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-}
-
-.parking-card-image-wrap {
-  height: 190px;
-  aspect-ratio: auto;
-  background: #e2e8f0;
-  border-radius: 13px 13px 0 0;
-}
-
-.parking-card-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.parking-card-availability-badge {
-  top: 12px;
-  right: 12px;
-  padding: 5px 9px;
-  background: #16a34a;
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
-}
-
-.parking-card-availability-badge-full {
-  background: #dc2626;
-}
-
-.parking-card-body {
-  min-height: 142px;
-  padding: 16px;
+  justify-content: center;
   gap: 7px;
-}
-
-.parking-card-name {
-  color: #0f172a;
-  font-size: 16px;
-}
-
-.parking-card-location {
-  color: #64748b;
-}
-
-.parking-card-footer {
-  margin-top: auto;
-  padding-top: 10px;
-}
-
-.parking-card-price-value {
-  color: #0f172a;
-  font-size: 17px;
-}
-
-.parking-card-details-btn {
+  padding: 0 12px;
+  border: 1px solid #2563eb;
   border-radius: 9px;
-  padding: 8px 12px;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+  font: 650 11px/1 Inter, sans-serif;
+  white-space: nowrap;
+  transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
 
-@media (max-width: 640px) {
-  .parking-card-image-wrap { height: 200px; }
+.parking-card-details-btn:hover {
+  transform: translateY(-1px);
+  background: #1d4ed8;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.22);
 }
 
-/* ===== Explore: list (left) + map (right) layout ===== */
-.explore-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 20px;
-  align-items: start;
+.parking-card-details-btn svg {
+  transition: transform 160ms ease;
+}
+
+.parking-card-details-btn:hover svg {
+  transform: translateX(2px);
 }
 
 .explore-layout-map {
   position: sticky;
-  top: 16px;
-  min-height: 520px;
-}
-
-.explore-list {
-  grid-template-columns: 1fr;
-  gap: 14px;
-}
-
-/* Horizontal parking card */
-.parking-card {
-  flex-direction: row;
-  align-items: stretch;
-  min-height: 0;
-}
-
-.parking-card-image-wrap {
-  width: 130px;
-  height: auto;
-  min-height: 110px;
-  flex-shrink: 0;
-  border-radius: 13px 0 0 13px;
-}
-
-.parking-card-body {
-  min-height: 0;
+  top: 86px;
   min-width: 0;
-  padding: 12px 14px;
-  gap: 6px;
+  padding: 17px;
+  border: 1px solid #e3e9f2;
+  border-radius: 21px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(15, 36, 68, 0.065);
 }
 
-.parking-card-name { font-size: 15px; }
-
-.parking-card-footer {
-  margin-top: auto;
-  padding-top: 0;
-  border-top: none;
-}
-
-.parking-card-meta {
-  display: flex;
+.explore-map-heading {
   align-items: center;
-  gap: 10px;
-  min-width: 0;
+  margin-bottom: 13px;
 }
 
-/* Slots badge now sits in the footer row */
-.parking-card-availability-badge {
-  position: static;
-  padding: 4px 10px;
+.explore-map-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #dce8ff;
+  border-radius: 11px;
+  background: #f0f5ff;
+  color: #2563eb;
+}
+
+.explore-layout-map .parking-map-wrap {
+  height: min(66vh, 640px);
+  min-height: 530px;
+  margin: 0;
+  border: 1px solid #e5ebf4;
+  border-radius: 15px;
+  box-shadow: none;
+}
+
+.explore-layout-map .parking-map-wrap--empty {
+  height: auto;
+  min-height: 280px;
+}
+
+.explore-layout-map .leaflet-container {
+  height: 100%;
+  border-radius: inherit;
+}
+
+.explore-loading-layout {
+  animation: explore-fade-in 220ms ease both;
+}
+
+.explore-results-heading {
+  min-height: 46px;
+}
+
+.explore-skeleton-line {
+  display: block;
+  height: 10px;
   border-radius: 999px;
-  font-size: 11px;
-  white-space: nowrap;
+  background: #e9eef6;
 }
 
-.parking-card-price-value { font-size: 14px; }
-
-/* Yellow View Details button */
-.parking-card-details-btn {
-  background: #f5b400;
-  border: none;
-  color: #1f2937;
-  font-weight: 700;
+.explore-skeleton-line--title {
+  width: 180px;
+  height: 19px;
 }
-.parking-card-details-btn:hover { background: #e0a400; }
 
-@media (max-width: 900px) {
-  .explore-layout { grid-template-columns: 1fr; }
-  .explore-layout-map { position: static; order: -1; min-height: 0; }
+.explore-skeleton-line--count {
+  width: 76px;
+}
+
+.parking-card-skeleton {
+  display: flex;
+  min-height: 190px;
+  overflow: hidden;
+  border: 1px solid #e8edf5;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.parking-card-skeleton > span {
+  width: 205px;
+  flex: 0 0 auto;
+  background: linear-gradient(105deg, #e6ecf4 25%, #f5f7fb 45%, #e6ecf4 65%);
+  background-size: 220% 100%;
+  animation: explore-shimmer 1.4s ease-in-out infinite;
+}
+
+.parking-card-skeleton > div {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  gap: 13px;
+  padding: 20px;
+}
+
+.parking-card-skeleton i {
+  display: block;
+  width: 80%;
+  height: 10px;
+  border-radius: 8px;
+  background: #edf1f7;
+}
+
+.parking-card-skeleton i:first-child {
+  width: 55%;
+  height: 16px;
+}
+
+.explore-map-skeleton {
+  display: grid;
+  min-height: 560px;
+  align-content: start;
+  gap: 17px;
+  padding: 18px;
+  border: 1px solid #e3e9f2;
+  border-radius: 21px;
+  background: #fff;
+}
+
+.explore-map-skeleton > div {
+  min-height: 500px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #eaf0f8, #f7f9fc 45%, #e6edf7);
+  background-size: 220% 100%;
+  animation: explore-shimmer 1.4s ease-in-out infinite;
+}
+
+.explore-state {
+  display: flex;
+  min-height: 300px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  border: 1px solid #e4eaf3;
+  border-radius: 20px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(15, 36, 68, 0.045);
+}
+
+.explore-state-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid #dbe7ff;
+  border-radius: 15px;
+  background: #eff5ff;
+  color: #2563eb;
+}
+
+.explore-state h2,
+.explore-state h3 {
+  margin: 16px 0 0;
+  color: #17243b;
+  font: 700 18px/1.35 Manrope, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.explore-state p {
+  max-width: 380px;
+  margin: 7px 0 0;
+  color: #6d7b91;
+  font: 400 13px/1.6 Inter, sans-serif;
+}
+
+.explore-state--error .explore-state-icon {
+  border-color: #f4d7d9;
+  background: #fff4f4;
+  color: #c43f48;
+}
+
+.explore-retry-btn {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+  font: 650 12px/1 Inter, sans-serif;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.explore-retry-btn:hover {
+  transform: translateY(-1px);
+  background: #1d4ed8;
+}
+
+@keyframes explore-shimmer {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+@keyframes explore-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1180px) {
+  .page-content.explore-page-content {
+    width: min(100% - 44px, 1040px);
+  }
+
+  .explore-layout {
+    grid-template-columns: minmax(0, 0.96fr) minmax(360px, 1.04fr);
+    gap: 18px;
+  }
+
+  .parking-card-image-wrap,
+  .parking-card-skeleton > span {
+    width: 170px;
+  }
+
+  .parking-card-body {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 920px) {
+  .page-content.explore-page-content {
+    width: min(100% - 36px, 760px);
+    padding-top: 27px;
+  }
+
+  .explore-hero {
+    min-height: 225px;
+    padding: 32px;
+  }
+
+  .explore-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .explore-layout-map {
+    position: static;
+    order: -1;
+  }
+
+  .explore-layout-map .parking-map-wrap {
+    height: 430px;
+    min-height: 430px;
+  }
+
+  .explore-layout-map .parking-map-wrap--empty {
+    height: auto;
+    min-height: 280px;
+  }
+
+  .explore-layout-map .leaflet-container {
+    min-height: 430px;
+  }
+
+  .explore-map-skeleton,
+  .explore-map-skeleton > div {
+    min-height: 430px;
+  }
+
+  .parking-card-image-wrap,
+  .parking-card-skeleton > span {
+    width: 215px;
+  }
 }
 
 @media (max-width: 640px) {
-  .parking-card-image-wrap { width: 96px; height: auto; }
-  .parking-card-footer { flex-wrap: wrap; }
+  .page-content.explore-page-content {
+    width: min(100% - 28px, 520px);
+    padding-top: 17px;
+    padding-bottom: 48px;
+  }
+
+  .explore-hero {
+    min-height: 230px;
+    align-items: flex-end;
+    padding: 25px 22px 34px;
+    border-radius: 20px;
+  }
+
+  .explore-hero-copy {
+    max-width: 100%;
+  }
+
+  .explore-hero-art {
+    width: 72%;
+    opacity: 0.7;
+  }
+
+  .explore-hero-orbit--one {
+    top: -165px;
+    right: -130px;
+  }
+
+  .explore-hero-orbit--two {
+    top: -105px;
+    right: -55px;
+  }
+
+  .explore-hero-pin {
+    top: 34%;
+    right: 18%;
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+  }
+
+  .explore-hero-pin svg {
+    width: 21px;
+  }
+
+  .explore-eyebrow {
+    margin-bottom: 10px;
+    font-size: 9px;
+  }
+
+  .explore-hero h1 {
+    max-width: 460px;
+    font-size: clamp(31px, 8.6vw, 39px);
+    line-height: 1.08;
+  }
+
+  .explore-hero-subtitle {
+    max-width: 370px;
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .explore-controls {
+    margin: -17px 9px 24px;
+    padding: 11px;
+    border-radius: 16px;
+  }
+
+  .explore-search {
+    min-height: 51px;
+    gap: 9px;
+    padding: 0 11px;
+  }
+
+  .explore-search svg {
+    width: 17px;
+    flex: 0 0 auto;
+  }
+
+  .explore-search-input {
+    font-size: 12px;
+  }
+
+  .explore-filter-bar {
+    display: block;
+    padding: 12px 0 0;
+  }
+
+  .explore-filter-label {
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+
+  .explore-filters {
+    flex-wrap: nowrap;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 1px 2px 6px;
+    scrollbar-width: none;
+  }
+
+  .explore-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .explore-filter-chip {
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+
+  .explore-filter-chip svg {
+    width: 13px;
+  }
+
+  .explore-layout {
+    gap: 20px;
+  }
+
+  .explore-layout-map {
+    padding: 12px;
+    border-radius: 17px;
+  }
+
+  .explore-map-heading {
+    margin-bottom: 10px;
+  }
+
+  .explore-map-heading h2,
+  .explore-results-heading h2 {
+    font-size: 18px;
+  }
+
+  .explore-layout-map .parking-map-wrap {
+    height: 340px;
+    min-height: 340px;
+    border-radius: 12px;
+  }
+
+  .explore-layout-map .parking-map-wrap--empty {
+    height: auto;
+    min-height: 260px;
+  }
+
+  .explore-layout-map .leaflet-container {
+    min-height: 340px;
+  }
+
+  .explore-map-skeleton {
+    min-height: 390px;
+    padding: 12px;
+    border-radius: 17px;
+  }
+
+  .explore-map-skeleton > div {
+    min-height: 340px;
+  }
+
+  .explore-results-heading {
+    min-height: 0;
+    margin-bottom: 12px;
+  }
+
+  .explore-results-count {
+    padding: 5px 8px;
+    font-size: 10px;
+  }
+
+  .explore-list {
+    gap: 12px;
+  }
+
+  .parking-card {
+    flex-direction: column;
+    min-height: 0;
+    border-radius: 16px;
+  }
+
+  .parking-card-image-wrap {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1.85 / 1;
+  }
+
+  .parking-card-body {
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .parking-card-name {
+    font-size: 15px;
+  }
+
+  .parking-card-location {
+    font-size: 11px;
+  }
+
+  .parking-card-price-value {
+    font-size: 18px;
+  }
+
+  .parking-card-details-btn {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+
+  .parking-card-skeleton {
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .parking-card-skeleton > span {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.85 / 1;
+  }
+
+  .parking-card-skeleton > div {
+    min-height: 100px;
+  }
+
+  .explore-state {
+    min-height: 260px;
+    padding: 24px 18px;
+  }
 }
 
-/* ===== Fixes: button color, address wrap, search ring, map alignment ===== */
-
-/* 1. Yellow View Details (higher specificity beats global .btn-secondary) */
-.parking-card .parking-card-details-btn.btn-secondary {
-  background: #f5b400;
-  border: none;
-  color: #1f2937;
-  font-weight: 700;
-  box-shadow: 0 4px 10px rgba(245, 180, 0, 0.25);
-}
-.parking-card .parking-card-details-btn.btn-secondary:hover {
-  background: #e0a400;
-}
-
-/* 2. Address: wrap to 2 lines instead of cutting */
-.parking-card-location {
-  align-items: flex-start;
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-}
-.parking-card-location > span:not(.parking-card-distance) {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  line-height: 1.35;
-}
-
-/* 3. Remove the extra inner ring on the search input */
-.explore-search-input,
-.explore-search-input:focus,
-.explore-search-input:focus-visible {
-  outline: none;
-  box-shadow: none;
-  border: none;
-}
-.explore-search:focus-within {
-  border-color: #93c5fd;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-}
-
-/* 4. Align map top with the first card */
-.explore-layout-map {
-  margin-top: 36px;
-}
-@media (max-width: 900px) {
-  .explore-layout-map { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .explore-page-content *,
+  .explore-page-content *::before,
+  .explore-page-content *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

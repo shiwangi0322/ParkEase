@@ -7,10 +7,12 @@ import BookingModal from "../components/BookingModal";
 
 import {
   ChevronLeftIcon,
+  MapPinIcon,
   NavigationIcon,
 } from "../components/Icons";
 
 import { getLots, getSlots, getBookings } from "../services/api";
+import { getParkingImage } from "../data/parkingImages";
 import { hasValidCoords } from "../utils/distance";
 import {
   slotsForLot,
@@ -45,6 +47,7 @@ function ParkingDetails() {
   const [lotSlots, setLotSlots] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [showBooking, setShowBooking] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -57,7 +60,7 @@ function ParkingDetails() {
         const [lotsData, slotsData, bookingsData] = await Promise.all([
           getLots(),
           getSlots(),
-          getBookings().catch(() => []),
+          getBookings(),
         ]);
 
         const lotList = Array.isArray(lotsData)
@@ -136,7 +139,7 @@ function ParkingDetails() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, refreshKey]);
 
   const directionsUrl = lot
     ? buildDirectionsUrl(
@@ -149,7 +152,7 @@ function ParkingDetails() {
     <div className="page-wrapper">
       <Navbar />
 
-      <main className="page-content-narrow">
+      <main className="page-content-narrow parking-details-content">
         <button
           type="button"
           className="details-back"
@@ -161,218 +164,168 @@ function ParkingDetails() {
         </button>
 
         {loading && (
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 16,
-              marginTop: 16,
-            }}
-          >
-            <div
-              className="skeleton"
-              style={{
-                height: 32,
-                width: "60%",
-                borderRadius: 8,
-              }}
-            />
-
-            <div
-              className="skeleton"
-              style={{
-                height: 120,
-                borderRadius: 12,
-              }}
-            />
+          <div className="details-loading" aria-label="Loading parking details">
+            <div className="details-skeleton details-skeleton--hero" />
+            <div className="details-skeleton details-skeleton--map" />
+            <div className="details-skeleton-row">
+              <div className="details-skeleton details-skeleton--stat" />
+              <div className="details-skeleton details-skeleton--stat" />
+            </div>
           </div>
         )}
 
         {!loading && error && (
-          <div className="empty-state">
-            <p
-              className="empty-state-title"
-              style={{ color: "var(--error)" }}
-            >
+          <div className="details-error" role="alert">
+            <span className="details-error-mark">!</span>
+            <h1 className="details-error-title">
               {error}
+            </h1>
+            <p className="details-error-copy">
+              Check your connection, or return to Explore and open the location again.
             </p>
 
-            <Link
-              to="/explore"
-              className="btn-primary"
-            >
-              Back to Explore
-            </Link>
+            <div className="details-error-actions">
+              <button
+                type="button"
+                className="details-error-retry"
+                onClick={() => setRefreshKey((key) => key + 1)}
+              >
+                Try again
+              </button>
+              <Link
+                to="/explore"
+                className="details-error-link"
+              >
+                <ChevronLeftIcon size={16} />
+                Back to Explore
+              </Link>
+            </div>
           </div>
         )}
 
         {!loading && !error && lot && (
           <>
-            <h1
-              className="text-page-title"
-              style={{ marginTop: 8 }}
-            >
-              {lot.name}
-            </h1>
-
-            <p
-              className="text-secondary"
-              style={{
-                marginTop: 4,
-                marginBottom: 20,
-              }}
-            >
-              {lot.address || lot.location}
-            </p>
-
-            <ParkingMap lots={[lot]} />
-
-            <div className="details-stats">
-              <div className="card details-stat">
-                <span className="text-caption">
-                  Total Capacity
-                </span>
-
-                <span
-                  className="text-card-title"
-                  style={{ fontSize: 20 }}
-                >
-                  {stats.total ?? "—"}
-                </span>
+            <section className="details-hero">
+              <img
+                src={getParkingImage(lot)}
+                alt={`${lot.name} parking facility`}
+                className="details-hero-image"
+              />
+              <div className="details-hero-overlay">
+                <span className="details-hero-kicker">PARKEASE LOCATION</span>
+                <h1>{lot.name}</h1>
+                <p>
+                  <MapPinIcon size={15} aria-hidden="true" />
+                  {lot.address || lot.location}
+                </p>
               </div>
+            </section>
 
-              <div className="card details-stat">
-                <span className="text-caption">
-                  Available
-                </span>
-
-                <span
-                  className="text-card-title"
-                  style={{
-                    fontSize: 20,
-                    color: "var(--accent-blue)",
-                  }}
-                >
-                  {stats.available ?? "—"}
-                </span>
-              </div>
-            </div>
-
-            {Object.keys(stats.rates).length > 0 && (
-              <>
-                <h2
-                  className="text-section-title"
-                  style={{
-                    fontSize: 16,
-                    marginTop: 20,
-                    marginBottom: 10,
-                  }}
-                >
-                  Hourly Rates
-                </h2>
-
-                <div className="details-stats">
-                  {["car", "bike", "scooter"].map(
-                    (type) =>
-                      stats.rates[type] != null && (
-                        <div
-                          className="card details-stat"
-                          key={type}
-                        >
-                          <span
-                            className="text-caption"
-                            style={{
-                              textTransform:
-                                "capitalize",
-                            }}
-                          >
-                            {type}
-                          </span>
-
-                          <span
-                            className="text-card-title"
-                            style={{ fontSize: 18 }}
-                          >
-                            ₹{stats.rates[type]}/hr
-                          </span>
-                        </div>
-                      )
-                  )}
-                </div>
-              </>
-            )}
-
-            {Array.isArray(lot.amenities) &&
-              lot.amenities.length > 0 && (
-                <>
-                  <h2
-                    className="text-section-title"
-                    style={{
-                      fontSize: 16,
-                      marginTop: 24,
-                      marginBottom: 10,
-                    }}
-                  >
-                    Amenities
-                  </h2>
-
-                  <div className="details-amenities">
-                    {lot.amenities.map((amenity) => (
-                      <span
-                        key={amenity}
-                        className="badge badge-type"
+            <div className="details-layout">
+              <div className="details-main-column">
+                <section className="details-panel details-map-section">
+                  <div className="details-section-heading">
+                    <div>
+                      <span className="details-section-kicker">LOCATION</span>
+                      <h2>Find your way</h2>
+                    </div>
+                    {directionsUrl && (
+                      <a
+                        className="details-directions-btn"
+                        href={directionsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
                       >
-                        {amenity}
-                      </span>
-                    ))}
+                        <NavigationIcon size={15} />
+                        Get directions
+                      </a>
+                    )}
                   </div>
-                </>
-              )}
 
-            {!directionsUrl && (
-              <p
-                className="text-caption"
-                style={{ marginTop: 20 }}
-              >
-                Directions aren't available — this
-                location has no coordinates on file.
-              </p>
-            )}
+                  <ParkingMap lots={[lot]} />
 
-            {directionsUrl && (
-              <a
-                className="btn-secondary details-directions-btn"
-                href={directionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  marginTop: 20,
-                  marginBottom: 8,
-                }}
-              >
-                <NavigationIcon size={14} />
-                Get Directions
-              </a>
-            )}
+                  {!directionsUrl && (
+                    <p className="details-directions-unavailable">
+                      Directions aren’t available because this location has no coordinates on file.
+                    </p>
+                  )}
+                </section>
 
-            <h2
-              className="text-section-title"
-              style={{
-                fontSize: 16,
-                marginTop: 24,
-                marginBottom: 14,
-              }}
-            >
-              Book a Slot
-            </h2>
+                {Object.keys(stats.rates).length > 0 && (
+                  <section className="details-panel details-rates-section">
+                    <div className="details-section-heading">
+                      <div>
+                        <span className="details-section-kicker">PRICING</span>
+                        <h2>Hourly rates</h2>
+                      </div>
+                    </div>
+                    <div className="details-rate-grid">
+                      {["car", "bike", "scooter"].map(
+                        (type) =>
+                          stats.rates[type] != null && (
+                            <div className="details-rate-card" key={type}>
+                              <span>{type}</span>
+                              <strong>₹{stats.rates[type]}</strong>
+                              <small>per hour</small>
+                            </div>
+                          )
+                      )}
+                    </div>
+                  </section>
+                )}
 
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => setShowBooking(true)}
-            >
-              Book a Slot
-            </button>
+                {Array.isArray(lot.amenities) && lot.amenities.length > 0 && (
+                  <section className="details-panel details-amenities-section">
+                    <div className="details-section-heading">
+                      <div>
+                        <span className="details-section-kicker">ON-SITE</span>
+                        <h2>Amenities</h2>
+                      </div>
+                    </div>
+                    <div className="details-amenities">
+                      {lot.amenities.map((amenity) => (
+                        <span className="details-amenity" key={amenity}>
+                          {amenity}
+                        </span>
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </div>
+
+              <aside className="details-sidebar">
+                <section className="details-panel details-overview">
+                  <span className="details-section-kicker">PARKING OVERVIEW</span>
+                  <h2>Space at a glance</h2>
+                  <div className="details-stats">
+                    <div className="details-stat">
+                      <span>Total capacity</span>
+                      <strong>{stats.total ?? "—"}</strong>
+                      <small>spaces</small>
+                    </div>
+                    <div className="details-stat details-stat--available">
+                      <span>Available now</span>
+                      <strong>{stats.available ?? "—"}</strong>
+                      <small>spaces</small>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="details-booking-panel">
+                  <span className="details-booking-kicker">READY WHEN YOU ARE</span>
+                  <h2>Reserve your space</h2>
+                  <p>Choose your vehicle, date and an available slot to continue.</p>
+                  <button
+                    type="button"
+                    className="details-booking-btn"
+                    onClick={() => setShowBooking(true)}
+                  >
+                    Book a slot
+                    <NavigationIcon size={15} aria-hidden="true" />
+                  </button>
+                </section>
+              </aside>
+            </div>
 
             {showBooking && (
               <BookingModal
@@ -380,7 +333,10 @@ function ParkingDetails() {
                 slots={lotSlots}
                 bookings={bookings}
                 onClose={() => setShowBooking(false)}
-                onBooked={() => setShowBooking(false)}
+                onBooked={() => {
+                  setShowBooking(false);
+                  setRefreshKey((key) => key + 1);
+                }}
               />
             )}
           </>

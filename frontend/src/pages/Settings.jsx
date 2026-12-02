@@ -224,7 +224,7 @@ function Settings() {
 
   const confirmLogout = () => {
     clearSession();
-    navigate("/login", { replace: true });
+    navigate("/", { replace: true });
   };
 
   const scrollToSection = (id) => {

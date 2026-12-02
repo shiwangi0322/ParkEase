@@ -1,4 +1,5 @@
 import { MapPinIcon } from "./Icons";
+import { ArrowRight } from "lucide-react";
 import { getParkingImage } from "../data/parkingImages";
 
 /**
@@ -41,42 +42,56 @@ function ParkingCard({ lot, stats, distance, onClick }) {
       <div className="parking-card-image-wrap">
         <img
           src={getParkingImage(lot)}
-          alt={lot.name}
+          alt={`${lot.name} parking facility`}
           className="parking-card-image"
           loading="lazy"
         />
+        {hasAvailability && (
+          <span className={`parking-card-availability-badge${isAvailable ? "" : " parking-card-availability-badge-full"}`}>
+            <span className="parking-card-status-dot" aria-hidden="true" />
+            {isAvailable ? `${stats.available} slots available` : "Full"}
+          </span>
+        )}
+        <span className="parking-card-image-shade" aria-hidden="true" />
       </div>
 
       <div className="parking-card-body">
-        <h3 className="parking-card-name">{lot.name}</h3>
+        <div className="parking-card-heading">
+          <div className="parking-card-title-group">
+            <span className="parking-card-kicker">PARKEASE LOCATION</span>
+            <h3 className="parking-card-name">{lot.name}</h3>
+          </div>
+        </div>
 
         <div className="parking-card-location">
           <MapPinIcon size={12} />
           <span>{lot.address || lot.location}</span>
-          {distance != null && <span className="parking-card-distance">· {distance}</span>}
+          {distance != null && (
+            <span className="parking-card-distance">
+              <span aria-hidden="true">·</span> {distance}
+            </span>
+          )}
         </div>
 
         <div className="parking-card-footer">
-          <div className="parking-card-meta">
-            {hasAvailability && (
-              <span className={`parking-card-availability-badge${isAvailable ? "" : " parking-card-availability-badge-full"}`}>
-                {isAvailable ? `${stats.available} slots` : "Full"}
-              </span>
+          <div className="parking-card-price">
+            {stats?.price != null ? (
+              <>
+                <span className="parking-card-price-value">₹{stats.price}</span>
+                <span className="parking-card-price-unit">/hr</span>
+              </>
+            ) : (
+              <span className="parking-card-price-unit">Rate unavailable</span>
             )}
-            <div className="parking-card-price">
-              {stats?.price != null ? (
-                <>
-                  <span className="parking-card-price-value">₹{stats.price}</span>
-                  <span className="parking-card-price-unit">/hr</span>
-                </>
-              ) : (
-                <span className="parking-card-price-unit">Rate unavailable</span>
-              )}
-            </div>
           </div>
 
-          <button className="btn-secondary parking-card-details-btn" onClick={handleDetailsClick}>
-            View Details
+          <button
+            className="btn-secondary parking-card-details-btn"
+            onClick={handleDetailsClick}
+            aria-label={`View details for ${lot.name}`}
+          >
+            View details
+            <ArrowRight size={15} aria-hidden="true" />
           </button>
         </div>
       </div>

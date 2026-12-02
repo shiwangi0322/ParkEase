@@ -1,6 +1,19 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import {
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+  MapPin,
+  RadioTower,
+  ShieldCheck,
+  UserRound,
+  Zap,
+} from "lucide-react";
 import { register } from "../services/api";
+import ParkEaseLogo from "../components/ParkEaseLogo";
+import "./Auth.css";
 
 function Register() {
   const navigate = useNavigate();
@@ -9,15 +22,29 @@ function Register() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+
+  const passwordStrengthChecks = [
+    password.length >= 8,
+    /[a-z]/.test(password) && /[A-Z]/.test(password),
+    /\d/.test(password),
+    /[^A-Za-z0-9]/.test(password),
+  ];
+  const passwordStrengthScore = passwordStrengthChecks.filter(Boolean).length;
+  const passwordStrengthLabel = ["Weak", "Fair", "Good", "Strong", "Strong"][
+    passwordStrengthScore
+  ];
 
   const validate = () => {
     if (!name.trim()) return "Full name is required.";
     if (!/^\S+@\S+\.\S+$/.test(email)) return "Enter a valid email address.";
     if (password.length < 6) return "Password must be at least 6 characters.";
     if (password !== confirm) return "Passwords do not match.";
+    if (!acceptedTerms) return "Please accept the terms and conditions to continue.";
     return "";
   };
 
@@ -59,65 +86,103 @@ function Register() {
 
   return (
     <div className="auth-page">
-      {/* Brand Hero Left Panel */}
-      <div className="auth-left">
-        <div>
-          <div className="auth-logo-row">
-            <div className="auth-logo-mark">P</div>
-            <span className="auth-logo-text">ParkEase</span>
+      <aside className="auth-left">
+        <div className="auth-left-glow auth-left-glow-one" />
+        <div className="auth-left-glow auth-left-glow-two" />
+        <div className="auth-brand-content">
+          <ParkEaseLogo to="/" theme="white" size="medium" className="auth-logo-row" />
+
+          <div className="auth-copy">
+            <div className="auth-eyebrow">YOUR JOURNEY STARTS HERE</div>
+            <h1 className="auth-headline">
+              Join the Smart<br />
+              <span>Parking Network.</span>
+            </h1>
+            <p className="auth-subtext">
+              Reserve verified parking spaces in seconds and never circle the block looking for parking again.
+            </p>
           </div>
-          <h1 className="auth-headline">
-            Join the Smart<br />Parking Network.
-          </h1>
-          <p className="auth-subtext">
-            Register your vehicles, find open spots instantly, and never circle the block looking for parking again.
-          </p>
+
+          <div className="auth-parking-visual">
+            <img
+              className="auth-parking-photo"
+              src="/parking/parking-hero.png"
+              alt="A car arriving at a modern parking garage at sunset"
+              fetchPriority="high"
+            />
+            <div className="auth-photo-shade" aria-hidden="true" />
+            <div className="auth-photo-caption">
+              <span><MapPin size={14} /> PARKEASE PARKING</span>
+              <strong>Parking, with a plan.</strong>
+            </div>
+          </div>
+
+          <div className="auth-feature-list">
+            <div className="auth-feature">
+              <div className="auth-feature-icon"><RadioTower size={18} /></div>
+              <span>Real-Time Availability</span>
+            </div>
+            <div className="auth-feature">
+              <div className="auth-feature-icon"><Zap size={18} /></div>
+              <span>Instant Reservation</span>
+            </div>
+            <div className="auth-feature">
+              <div className="auth-feature-icon"><ShieldCheck size={18} /></div>
+              <span>Secure Payments</span>
+            </div>
+          </div>
         </div>
-      </div>
+      </aside>
 
-      {/* Form Right Panel */}
       <div className="auth-right">
-        <form onSubmit={handleSubmit} className="auth-card">
-          {/* Mobile Logo Header */}
-          <div className="auth-mobile-logo">
-            <div className="auth-mobile-logo-mark">P</div>
-            <span className="auth-mobile-logo-text">ParkEase</span>
-          </div>
+        <form onSubmit={handleSubmit} className="auth-card auth-card--register">
+          <ParkEaseLogo to="/" theme="navy" size="small" className="auth-mobile-logo" />
 
-          <h2 className="auth-title">Create account</h2>
-          <p className="auth-subtitle">Start reserving parking spots in seconds.</p>
+          <h2 className="auth-title">Create Account</h2>
+          <p className="auth-subtitle">Start reserving your perfect parking spot today.</p>
 
           <div className="field-group">
-            <label className="field-label">Full name</label>
-            <input
-              type="text"
-              className="field-input"
-              placeholder="Jane Doe"
-              value={name}
-              onChange={(e) => { setName(e.target.value); setError(""); }}
-              required
-            />
-          </div>
-
-          <div className="field-group">
-            <label className="field-label">Email address</label>
-            <input
-              type="email"
-              className="field-input"
-              placeholder="name@example.com"
-              value={email}
-              onChange={(e) => { setEmail(e.target.value); setError(""); }}
-              autoComplete="email"
-              required
-            />
-          </div>
-
-          <div className="field-group">
-            <label className="field-label">Password</label>
-            <div className="password-input-wrapper">
+            <label className="field-label" htmlFor="register-name">Full name</label>
+            <div className="auth-input-wrapper">
+              <UserRound className="auth-input-icon" size={18} />
               <input
+                id="register-name"
+                type="text"
+                className="field-input auth-field-input"
+                placeholder="Jane Doe"
+                value={name}
+                onChange={(e) => { setName(e.target.value); setError(""); }}
+                autoComplete="name"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="field-group">
+            <label className="field-label" htmlFor="register-email">Email address</label>
+            <div className="auth-input-wrapper">
+              <Mail className="auth-input-icon" size={18} />
+              <input
+                id="register-email"
+                type="email"
+                className="field-input auth-field-input"
+                placeholder="name@example.com"
+                value={email}
+                onChange={(e) => { setEmail(e.target.value); setError(""); }}
+                autoComplete="email"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="field-group">
+            <label className="field-label" htmlFor="register-password">Password</label>
+            <div className="auth-input-wrapper password-input-wrapper">
+              <LockKeyhole className="auth-input-icon" size={18} />
+              <input
+                id="register-password"
                 type={showPassword ? "text" : "password"}
-                className="field-input"
+                className="field-input auth-field-input auth-password-input"
                 placeholder="At least 6 characters"
                 value={password}
                 onChange={(e) => { setPassword(e.target.value); setError(""); }}
@@ -130,27 +195,74 @@ function Register() {
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? "Hide" : "Show"}
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+            {password.length > 0 && (
+              <div className="auth-password-strength">
+                <div
+                  className="auth-strength-meter"
+                  role="progressbar"
+                  aria-label="Password strength"
+                  aria-valuemin={0}
+                  aria-valuemax={4}
+                  aria-valuenow={passwordStrengthScore}
+                >
+                  {passwordStrengthChecks.map((_, index) => (
+                    <span
+                      key={index}
+                      className={index < passwordStrengthScore ? `auth-strength-fill auth-strength-${passwordStrengthLabel.toLowerCase()}` : ""}
+                    />
+                  ))}
+                </div>
+                <span className={`auth-strength-label auth-strength-label-${passwordStrengthLabel.toLowerCase()}`}>
+                  {passwordStrengthLabel}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="field-group">
+            <label className="field-label" htmlFor="register-confirm-password">Confirm password</label>
+            <div className="auth-input-wrapper password-input-wrapper">
+              <LockKeyhole className="auth-input-icon" size={18} />
+              <input
+                id="register-confirm-password"
+                type={showConfirmPassword ? "text" : "password"}
+                className="field-input auth-field-input auth-password-input"
+                placeholder="Re-enter password"
+                value={confirm}
+                onChange={(e) => { setConfirm(e.target.value); setError(""); }}
+                autoComplete="new-password"
+                required
+              />
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowConfirmPassword((visible) => !visible)}
+                aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+              >
+                {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
           </div>
 
-          <div className="field-group">
-            <label className="field-label">Confirm password</label>
+          <label className="auth-terms-row" htmlFor="register-terms">
             <input
-              type={showPassword ? "text" : "password"}
-              className="field-input"
-              placeholder="Re-enter password"
-              value={confirm}
-              onChange={(e) => { setConfirm(e.target.value); setError(""); }}
-              autoComplete="new-password"
-              required
+              id="register-terms"
+              type="checkbox"
+              checked={acceptedTerms}
+              onChange={(e) => {
+                setAcceptedTerms(e.target.checked);
+                setError("");
+              }}
             />
-          </div>
+            <span>I agree to the ParkEase Terms and Conditions.</span>
+          </label>
 
           {error && (
-            <div className="error-text" style={{ marginBottom: 16 }}>
-              <span>⚠️</span> {error}
+            <div className="auth-error" role="alert">
+              {error}
             </div>
           )}
 

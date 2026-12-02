@@ -1,18 +1,26 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  ArrowDownWideNarrow,
+  CircleCheck,
+  MapPin,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+} from "lucide-react";
 import Navbar from "../components/Navbar";
 import ParkingMap from "../components/map/ParkingMap";
 import ParkingCard from "../components/ParkingCard";
-import { SearchIcon } from "../components/Icons";
 import { getLots, getSlots } from "../services/api";
 import { distanceKm, formatDistance, hasValidCoords } from "../utils/distance";
 import { slotsForLot, lowestRate } from "../utils/pricing";
 import "./Explore.css";
 
 const FILTERS = [
-  { id: "nearby", label: "Nearby" },
-  { id: "available", label: "Available" },
-  { id: "price", label: "Price: Low to High" },
+  { id: "nearby", label: "Nearby", Icon: MapPin },
+  { id: "available", label: "Available", Icon: CircleCheck },
+  { id: "price", label: "Price: Low to High", Icon: ArrowDownWideNarrow },
 ];
 
 function Explore() {
@@ -101,96 +109,175 @@ function Explore() {
   return (
     <div className="page-wrapper">
       <Navbar />
-      <main className="page-content">
-        <div style={{ marginBottom: 24 }}>
-          <h1 className="text-page-title">Explore Parking</h1>
-          <p className="text-secondary" style={{ marginTop: 4 }}>
-            Search and browse all parking locations, then reserve a slot.
-          </p>
-        </div>
+      <main className="page-content explore-page-content">
+        <header className="explore-hero">
+          <div className="explore-hero-copy">
+            <p className="explore-eyebrow">
+              <Sparkles size={14} aria-hidden="true" />
+              PARKING, MADE EFFORTLESS
+            </p>
+            <h1>Find Your Perfect Parking Spot</h1>
+            <p className="explore-hero-subtitle">
+              Discover parking that fits your route, your plans, and your day.
+            </p>
+          </div>
+          <div className="explore-hero-art" aria-hidden="true">
+            <span className="explore-hero-orbit explore-hero-orbit--one" />
+            <span className="explore-hero-orbit explore-hero-orbit--two" />
+            <span className="explore-hero-pin">
+              <MapPin size={26} />
+            </span>
+          </div>
+        </header>
 
-        {/* Search */}
-        <div className="explore-search">
-          <SearchIcon size={16} />
-          <input
-            className="explore-search-input"
-            placeholder="Search parking name or location"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search parking lots"
-          />
-        </div>
+        <section className="explore-controls" aria-label="Search and filter parking">
+          <div className="explore-search" role="search">
+            <Search size={19} aria-hidden="true" />
+            <input
+              className="explore-search-input"
+              placeholder="Search a parking name, location or address"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search parking by name, location or address"
+            />
+            {query && (
+              <button
+                type="button"
+                className="explore-search-clear"
+                onClick={() => setQuery("")}
+                aria-label="Clear parking search"
+              >
+                ×
+              </button>
+            )}
+          </div>
 
-        {/* Filter chips */}
-        <div className="explore-filters">
-          {FILTERS.map((f) => (
-            <button
-              key={f.id}
-              className={`explore-filter-chip${activeFilter === f.id ? " explore-filter-chip-active" : ""}`}
-              onClick={() => setActiveFilter(activeFilter === f.id ? null : f.id)}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+          <div className="explore-filter-bar">
+            <span className="explore-filter-label">
+              <SlidersHorizontal size={15} aria-hidden="true" />
+              Filters
+            </span>
+            <div className="explore-filters">
+              {FILTERS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className={`explore-filter-chip${activeFilter === f.id ? " explore-filter-chip-active" : ""}`}
+                  onClick={() => setActiveFilter(activeFilter === f.id ? null : f.id)}
+                  aria-pressed={activeFilter === f.id}
+                >
+                  <f.Icon size={15} aria-hidden="true" />
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {loading && (
-          <div className="slot-grid" style={{ marginTop: 20 }}>
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="skeleton" style={{ height: 100, borderRadius: 12 }} />
-            ))}
+          <div
+            className="explore-layout explore-loading-layout"
+            role="status"
+            aria-label="Loading parking locations"
+          >
+            <section className="explore-layout-list" aria-hidden="true">
+              <div className="explore-results-heading">
+                <div className="explore-skeleton-line explore-skeleton-line--title" />
+                <div className="explore-skeleton-line explore-skeleton-line--count" />
+              </div>
+              <div className="explore-list">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <div className="parking-card-skeleton" key={i}>
+                    <span />
+                    <div>
+                      <i />
+                      <i />
+                      <i />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+            <div className="explore-map-skeleton" aria-hidden="true">
+              <span className="explore-skeleton-line explore-skeleton-line--title" />
+              <div />
+            </div>
           </div>
         )}
 
         {!loading && error && (
-          <div className="empty-state">
-            <p className="empty-state-title" style={{ color: "var(--error)" }}>Unable to load parking locations</p>
-            <p className="empty-state-body">{error}</p>
-            <button className="btn-primary" onClick={load}>Try again</button>
+          <div className="explore-state explore-state--error" role="alert">
+            <span className="explore-state-icon">
+              <RotateCcw size={22} aria-hidden="true" />
+            </span>
+            <h2>We couldn’t load parking locations</h2>
+            <p>Please try again in a moment.</p>
+            <button className="explore-retry-btn" onClick={load} type="button">
+              <RotateCcw size={15} aria-hidden="true" />
+              Try again
+            </button>
           </div>
         )}
 
         {!loading && !error && (
           <div className="explore-layout">
-            <div className="explore-layout-list">
-              <p className="text-caption" style={{ marginBottom: 12 }}>
-                {results.length} parking location{results.length === 1 ? "" : "s"}
-              </p>
+            <section className="explore-layout-list" aria-labelledby="explore-results-title">
+              <div className="explore-results-heading">
+                <div>
+                  <p className="explore-section-eyebrow">DISCOVER</p>
+                  <h2 id="explore-results-title">Parking locations</h2>
+                </div>
+                <span className="explore-results-count" aria-live="polite">
+                  {results.length} {results.length === 1 ? "location" : "locations"}
+                </span>
+              </div>
 
-              {results.length === 0 && (
-                <div className="empty-state">
-                  <p className="empty-state-title">No parking locations found</p>
-                  <p className="empty-state-body">Try a different search term or filter.</p>
+              {results.length === 0 ? (
+                <div className="explore-state explore-state--empty">
+                  <span className="explore-state-icon">
+                    <Search size={22} aria-hidden="true" />
+                  </span>
+                  <h3>No parking locations found</h3>
+                  <p>Try a different search term or switch off a filter.</p>
+                </div>
+              ) : (
+                <div className="explore-list">
+                  {results.map((lot) => {
+                    const stats = lotStats.get(String(lot.id));
+                    const km =
+                      userPosition && hasValidCoords(lot.latitude, lot.longitude)
+                        ? distanceKm(userPosition.lat, userPosition.lng, lot.latitude, lot.longitude)
+                        : null;
+                    return (
+                      <ParkingCard
+                        key={lot.id}
+                        lot={lot}
+                        stats={stats}
+                        distance={km != null ? formatDistance(km) : null}
+                        onClick={() => navigate(`/parking/${lot.id}`)}
+                      />
+                    );
+                  })}
                 </div>
               )}
+            </section>
 
-              <div className="explore-list">
-                {results.map((lot) => {
-                  const stats = lotStats.get(String(lot.id));
-                  const km =
-                    userPosition && hasValidCoords(lot.latitude, lot.longitude)
-                      ? distanceKm(userPosition.lat, userPosition.lng, lot.latitude, lot.longitude)
-                      : null;
-                  return (
-                    <ParkingCard
-                      key={lot.id}
-                      lot={lot}
-                      stats={stats}
-                      distance={km != null ? formatDistance(km) : null}
-                      onClick={() => navigate(`/parking/${lot.id}`)}
-                    />
-                  );
-                })}
+            <aside className="explore-layout-map" aria-label="Parking map">
+              <div className="explore-map-heading">
+                <div>
+                  <p className="explore-section-eyebrow">EXPLORE THE AREA</p>
+                  <h2>Map view</h2>
+                </div>
+                <span className="explore-map-mark" aria-hidden="true">
+                  <MapPin size={16} />
+                </span>
               </div>
-            </div>
-
-            <div className="explore-layout-map">
               <ParkingMap
                 lots={results}
                 statsByLotId={lotStats}
                 onViewParking={(lot) => navigate(`/parking/${lot.id}`)}
               />
-            </div>
+            </aside>
           </div>
         )}
       </main>

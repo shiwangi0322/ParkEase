@@ -1,13 +1,9 @@
 import { useEffect, useState } from "react";
+import { BadgeCheck, CarFront, Plus, Star } from "lucide-react";
 
 import Navbar from "../components/Navbar";
 import VehicleCard from "../components/VehicleCard";
 import VehicleForm from "../components/VehicleForm";
-
-import {
-  CarIcon,
-  PlusIcon,
-} from "../components/Icons";
 
 import {
   getVehicles,
@@ -15,6 +11,7 @@ import {
   updateVehicle,
   deleteVehicle,
 } from "../services/api";
+import "./Vehicles.css";
 
 function Vehicles() {
   const [vehicles, setVehicles] = useState([]);
@@ -37,6 +34,7 @@ function Vehicles() {
     useState(null);
 
   const [deleting, setDeleting] = useState(false);
+  const [defaultingId, setDefaultingId] = useState(null);
 
   // --------------------------------
   // Toast
@@ -173,6 +171,23 @@ function Vehicles() {
     }
   };
 
+  const handleSetDefault = async (vehicle) => {
+    setDefaultingId(vehicle.id);
+
+    try {
+      await updateVehicle(vehicle.id, {
+        is_default: true,
+      });
+
+      showToast("Default vehicle updated.");
+      await load();
+    } catch (err) {
+      showToast(err.message || "Could not update default vehicle.", "error");
+    } finally {
+      setDefaultingId(null);
+    }
+  };
+
   // --------------------------------
   // Display name
   // --------------------------------
@@ -186,48 +201,65 @@ function Vehicles() {
     );
   };
 
+  const defaultVehicle = vehicles.find((vehicle) => vehicle.is_default);
+  const verifiedCount = vehicles.filter(
+    (vehicle) => vehicle.verification_status === "verified"
+  ).length;
+
   return (
-    <div className="page-wrapper">
+    <div className="page-wrapper garage-page">
 
       <Navbar />
 
-      <main className="page-content">
-
-        {/* Page Header */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "flex-start",
-            justifyContent: "space-between",
-            gap: 16,
-            marginBottom: 28,
-            flexWrap: "wrap",
-          }}
-        >
+      <main className="page-content garage-content">
+        <header className="garage-header">
           <div>
-            <h1 className="text-page-title">
-              My Vehicles
-            </h1>
-
-            <p
-              className="text-secondary"
-              style={{ marginTop: 4 }}
-            >
-              Manage your registered vehicles.
-              Add a vehicle to book compatible
-              parking slots faster.
-            </p>
+            <p className="garage-kicker">YOUR PARKEASE GARAGE</p>
+            <h1 className="garage-title">My Garage</h1>
+            <p className="garage-subtitle">Your vehicles, all in one place.</p>
           </div>
-
           <button
-            className="btn-primary"
+            className="garage-add-button"
             onClick={openAdd}
-            style={{ flexShrink: 0 }}
           >
-            <PlusIcon />
+            <Plus size={17} />
             Add Vehicle
           </button>
-        </div>
+        </header>
+
+        <section className="garage-summary" aria-label="Vehicle summary">
+          {loading ? (
+            [1, 2, 3].map((item) => (
+              <div className="garage-stat-skeleton" key={item} aria-hidden="true" />
+            ))
+          ) : (
+            <>
+              <article className="garage-stat">
+                <span className="garage-stat-icon"><CarFront size={20} /></span>
+                <span className="garage-stat-copy">
+                  <span className="garage-stat-label">Total vehicles</span>
+                  <strong className="garage-stat-value">{vehicles.length}</strong>
+                </span>
+              </article>
+              <article className="garage-stat">
+                <span className="garage-stat-icon"><BadgeCheck size={20} /></span>
+                <span className="garage-stat-copy">
+                  <span className="garage-stat-label">Verified vehicles</span>
+                  <strong className="garage-stat-value">{verifiedCount}</strong>
+                </span>
+              </article>
+              <article className="garage-stat">
+                <span className="garage-stat-icon"><Star size={19} /></span>
+                <span className="garage-stat-copy">
+                  <span className="garage-stat-label">Default vehicle</span>
+                  <strong className={`garage-stat-value${defaultVehicle ? " garage-stat-value--text" : ""}`}>
+                    {defaultVehicle ? displayName(defaultVehicle) : "Not set"}
+                  </strong>
+                </span>
+              </article>
+            </>
+          )}
+        </section>
 
         {/* Toast */}
         {toast.msg && (
@@ -247,103 +279,67 @@ function Vehicles() {
 
         {/* Loading */}
         {loading && (
-          <div className="vehicles-grid">
+          <div className="garage-grid" aria-label="Loading vehicles">
             {[1, 2, 3].map((item) => (
-              <div
-                key={item}
-                className="skeleton"
-                style={{
-                  height: 148,
-                  borderRadius: 12,
-                }}
-              />
+              <div className="garage-skeleton-card" key={item} aria-hidden="true">
+                <div className="garage-skeleton-art" />
+                <div className="garage-skeleton-lines">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              </div>
             ))}
           </div>
         )}
 
         {/* Error */}
         {!loading && error && (
-          <div className="empty-state">
-
-            <p
-              className="empty-state-title"
-              style={{
-                color: "var(--error)",
-              }}
-            >
-              Failed to load vehicles
-            </p>
-
-            <p className="empty-state-body">
+          <div className="garage-state" role="alert">
+            <span className="garage-state-icon"><CarFront size={34} /></span>
+            <h2 className="garage-state-title">Garage unavailable</h2>
+            <p className="garage-state-copy">
               {error}
             </p>
-
             <button
-              className="btn-primary"
+              className="garage-retry-button"
               onClick={load}
             >
               Try Again
             </button>
-
           </div>
         )}
 
         {/* Empty State */}
-        {!loading &&
-          !error &&
-          vehicles.length === 0 && (
-            <div className="empty-state">
-
-              <div
-                className="empty-state-icon"
-                style={{
-                  color:
-                    "var(--border-strong)",
-                }}
-              >
-                <CarIcon size={48} />
-              </div>
-
-              <p className="empty-state-title">
-                No vehicles added yet
-              </p>
-
-              <p className="empty-state-body">
-                Add your first vehicle to make
-                parking bookings faster and
-                unlock slot compatibility
-                filtering.
-              </p>
-
-              <button
-                className="btn-primary"
-                onClick={openAdd}
-              >
-                <PlusIcon />
-                Add Vehicle
-              </button>
-
-            </div>
-          )}
+        {!loading && !error && vehicles.length === 0 && (
+          <div className="garage-state">
+            <span className="garage-state-icon"><CarFront size={38} /></span>
+            <h2 className="garage-state-title">Your garage is ready</h2>
+            <p className="garage-state-copy">
+              Add a vehicle to keep its details handy and make parking bookings quicker.
+            </p>
+            <button className="garage-add-button" onClick={openAdd}>
+              <Plus size={17} />
+              Add your first vehicle
+            </button>
+          </div>
+        )}
 
         {/* Vehicles */}
-        {!loading &&
-          !error &&
-          vehicles.length > 0 && (
-            <div className="vehicles-grid">
-
-              {vehicles.map((vehicle) => (
-                <VehicleCard
-                  key={vehicle.id}
-                  vehicle={vehicle}
-                  onEdit={openEdit}
-                  onDelete={setDeleteTarget}
-                />
-              ))}
-
-            </div>
-          )}
-
+        {!loading && !error && vehicles.length > 0 && (
+          <div className="garage-grid">
+            {vehicles.map((vehicle) => (
+              <VehicleCard
+                key={vehicle.id}
+                vehicle={vehicle}
+                onEdit={openEdit}
+                onDelete={setDeleteTarget}
+                onSetDefault={handleSetDefault}
+                settingDefault={defaultingId === vehicle.id}
+              />
+            ))}
+          </div>
+        )}
       </main>
 
       {/* Add / Edit Modal */}
@@ -358,7 +354,7 @@ function Vehicles() {
 
           {formError && (
             <div
-              className="toast-error"
+              className="toast-error garage-toast-error"
               style={{
                 position: "fixed",
                 bottom: 24,
@@ -366,7 +362,6 @@ function Vehicles() {
                 transform:
                   "translateX(-50%)",
                 zIndex: 300,
-                whiteSpace: "nowrap",
               }}
             >
               {formError}
@@ -378,32 +373,17 @@ function Vehicles() {
       {/* Delete Confirmation */}
       {deleteTarget && (
         <div
-          className="form-modal-overlay"
-          onClick={() =>
-            setDeleteTarget(null)
-          }
+          className="form-modal-overlay garage-modal-overlay"
+          onClick={() => !deleting && setDeleteTarget(null)}
         >
           <div
-            className="form-modal"
-            style={{ maxWidth: 380 }}
+            className="form-modal garage-delete-modal"
             onClick={(e) =>
               e.stopPropagation()
             }
           >
-
-            <h2 className="form-modal-title">
-              Remove vehicle?
-            </h2>
-
-            <p
-              style={{
-                fontSize: 14,
-                color:
-                  "var(--text-secondary)",
-                marginBottom: 24,
-                lineHeight: 1.6,
-              }}
-            >
+            <h2 className="garage-delete-title">Remove vehicle?</h2>
+            <p className="garage-delete-copy">
               Are you sure you want to remove{" "}
               <strong>
                 {displayName(deleteTarget)}
@@ -411,9 +391,7 @@ function Vehicles() {
               ({deleteTarget.vehicle_number})?
               This cannot be undone.
             </p>
-
             <div className="form-actions">
-
               <button
                 className="btn-secondary"
                 onClick={() =>
@@ -423,7 +401,6 @@ function Vehicles() {
               >
                 Keep Vehicle
               </button>
-
               <button
                 className="btn-danger"
                 onClick={
@@ -448,7 +425,6 @@ function Vehicles() {
                   ? "Removing..."
                   : "Remove"}
               </button>
-
             </div>
           </div>
         </div>

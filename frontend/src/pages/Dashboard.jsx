@@ -12,9 +12,12 @@ import {
   Home,
   Compass,
   Car,
+  ArrowRight,
+  Sparkles,
 } from "lucide-react";
 
 import Navbar from "../components/Navbar";
+import { getBookingStatus } from "../components/BookingCard";
 
 
 import carImage from "../assets/CAR.png";
@@ -31,7 +34,6 @@ import {
 
 import {
   getParkingImage,
-  parkingImages,
 } from "../data/parkingImages";
 
 import {
@@ -113,27 +115,11 @@ function formatTime12(t) {
 }
 
 function statusClass(status) {
-  const s = String(status || "confirmed").toLowerCase();
-
-  if (s === "cancelled" || s === "canceled") {
-    return "dash-status dash-status--cancelled";
-  }
-
-  if (s === "completed") {
-    return "dash-status dash-status--completed";
-  }
-
-  return "dash-status dash-status--confirmed";
+  return `dash-status dash-status--${getBookingStatus(status).key}`;
 }
 
 function statusLabel(status) {
-  const s = String(status || "confirmed").toLowerCase();
-
-  if (s === "canceled" || s === "cancelled") {
-    return "Cancelled";
-  }
-
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  return getBookingStatus(status).label;
 }
 
 /* =========================================================
@@ -161,6 +147,8 @@ function Dashboard() {
     useState(null);
 
   const [loading, setLoading] = useState(true);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [loadErrors, setLoadErrors] = useState({});
 
   const nearbyRef = useRef(null);
 
@@ -171,86 +159,64 @@ function Dashboard() {
   useEffect(() => {
     let mounted = true;
 
-    (async () => {
-      try {
-        const [
-          lotsData,
-          slotsData,
-          vehiclesData,
-          bookingsData,
-        ] = await Promise.all([
-          getLots().catch(() => []),
-          getSlots().catch(() => []),
-          getVehicles().catch(() => []),
-          getMyBookings().catch(() => []),
-        ]);
+    const loadDashboard = async () => {
+      setLoading(true);
+      const results = await Promise.allSettled([
+        getLots(),
+        getSlots(),
+        getVehicles(),
+        getMyBookings(),
+      ]);
 
-        if (!mounted) return;
+      if (!mounted) return;
 
-        setLots(
-          Array.isArray(lotsData)
-            ? lotsData
-            : []
-        );
+      const readList = (result, key) => {
+        if (result.status !== "fulfilled") return null;
+        const value = result.value;
+        if (Array.isArray(value)) return value;
+        return Array.isArray(value?.[key]) ? value[key] : null;
+      };
 
-        setSlots(
-          Array.isArray(slotsData)
-            ? slotsData
-            : []
-        );
+      const lotsData = readList(results[0], "lots");
+      const slotsData = readList(results[1], "slots");
+      const vehiclesData = readList(results[2], "vehicles");
+      const bookingsData = readList(results[3], "bookings");
 
-        setVehicles(
-          Array.isArray(vehiclesData)
-            ? vehiclesData
-            : Array.isArray(vehiclesData?.vehicles)
-            ? vehiclesData.vehicles
-            : []
-        );
+      const nextErrors = {
+        lots: lotsData === null,
+        slots: slotsData === null,
+        vehicles: vehiclesData === null,
+        bookings: bookingsData === null,
+      };
 
-        setBookings(
-          Array.isArray(bookingsData)
-            ? bookingsData
-            : []
-        );
-      } finally {
-        if (mounted) {
-          setLoading(false);
+      results.forEach((result, index) => {
+        if (result.status === "rejected") {
+          console.error(
+            `Dashboard ${["locations", "slots", "vehicles", "bookings"][index]} request failed:`,
+            result.reason
+          );
         }
-      }
-    })();
+      });
+
+      setLots(lotsData || []);
+      setSlots(slotsData || []);
+      setVehicles(vehiclesData || []);
+      setBookings(bookingsData || []);
+      setLoadErrors(nextErrors);
+      setLoading(false);
+    };
+
+    loadDashboard();
 
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [loadAttempt]);
 
-  /* =========================================================
-     DEV IMAGE MAPPING
-     ========================================================= */
-
-  useEffect(() => {
-    if (
-      !import.meta.env.DEV ||
-      lots.length === 0
-    ) {
-      return;
-    }
-
-    console.table(
-      lots.map((l) => ({
-        id: l.id,
-        name: l.name,
-        image: getParkingImage(l),
-        dedicated:
-          Object.prototype.hasOwnProperty.call(
-            parkingImages,
-            String(l.name || "")
-              .trim()
-              .toUpperCase()
-          ),
-      }))
-    );
-  }, [lots]);
+  const retryDashboardLoad = () => {
+    setLoading(true);
+    setLoadAttempt((attempt) => attempt + 1);
+  };
 
   /* =========================================================
      GEOLOCATION
@@ -304,6 +270,8 @@ function Dashboard() {
           total:
             lot.total_slots ??
             lotSlots.length,
+
+          slotRecords: lotSlots.length,
 
           available:
             lotSlots.filter(
@@ -447,7 +415,7 @@ function Dashboard() {
      ========================================================= */
 
   return (
-    <div className="page-wrapper">
+    <div className="page-wrapper dash-page">
 
       {/* =====================================================
           DESKTOP TOP NAVBAR
@@ -472,7 +440,7 @@ function Dashboard() {
             aria-hidden="true"
           >
             <img
-              src={getParkingImage(lots[0])}
+              src="/parking/parking-hero.png"
               alt=""
               decoding="async"
             />
@@ -486,7 +454,8 @@ function Dashboard() {
           <div className="dash-hero-body">
 
             <p className="dash-hero-eyebrow">
-              ParkEase
+              <Sparkles size={14} aria-hidden="true" />
+              SMART PARKING, MADE SIMPLE
             </p>
 
             <h1 className="dash-hero-title">
@@ -497,7 +466,7 @@ function Dashboard() {
             </h1>
 
             <p className="dash-hero-sub">
-              Find a parking spot near you.
+              Find a spot, check availability, and get on with your day.
             </p>
 
             <form
@@ -550,13 +519,28 @@ function Dashboard() {
                 type="submit"
                 className="dash-btn-gold"
               >
-                Find Parking
+                Find parking
+                <ArrowRight size={16} aria-hidden="true" />
               </button>
 
             </form>
 
+            <p className="dash-hero-hint">
+              Search by parking lot name or neighborhood
+            </p>
           </div>
         </section>
+
+        {!loading && Object.values(loadErrors).some(Boolean) && (
+          <div className="dash-data-alert" role="status">
+            <span>
+              Some dashboard information couldn’t be loaded. Available data is still shown.
+            </span>
+            <button type="button" onClick={retryDashboardLoad}>
+              Try again
+            </button>
+          </div>
+        )}
 
         {/* ===================================================
             VEHICLE SELECTOR
@@ -569,12 +553,15 @@ function Dashboard() {
 
           <div className="dash-section-head">
 
-            <h2
-              id="dash-vehicle-title"
-              className="dash-section-title"
-            >
-              Your Vehicle
-            </h2>
+            <div className="dash-section-intro">
+              <h2
+                id="dash-vehicle-title"
+                className="dash-section-title"
+              >
+                Your vehicles
+              </h2>
+              <p className="dash-section-sub">Your registered vehicles, all in one place.</p>
+            </div>
 
             {selectedVehicleType && (
               <button
@@ -584,7 +571,7 @@ function Dashboard() {
                   setSelectedVehicleType(null)
                 }
               >
-                Show all slots
+                Clear selection
               </button>
             )}
 
@@ -654,12 +641,15 @@ function Dashboard() {
 
                     {/* Registered count */}
 
-                    {count > 0 ? (
+                    {loading ? (
+                      <span className="dash-vehicle-count">Loading…</span>
+                    ) : count > 0 ? (
+                        <span className="dash-vehicle-count">
+                          {count} registered
+                        </span>
+                    ) : loadErrors.vehicles ? (
                       <span className="dash-vehicle-count">
-                        {count}{" "}
-                        {count === 1
-                          ? "registered"
-                          : "registered"}
+                        Unable to load
                       </span>
                     ) : (
                       <span className="dash-vehicle-count">
@@ -688,12 +678,17 @@ function Dashboard() {
 
           <div className="dash-section-head">
 
-            <h2
-              id="dash-nearby-title"
-              className="dash-section-title"
-            >
-              Nearby Parking
-            </h2>
+            <div className="dash-section-intro">
+              <h2
+                id="dash-nearby-title"
+                className="dash-section-title"
+              >
+                Nearby parking
+              </h2>
+              <p className="dash-section-sub">
+                {nearby.length} parking {nearby.length === 1 ? "location" : "locations"} to explore
+              </p>
+            </div>
 
             <Link
               to="/explore"
@@ -726,14 +721,43 @@ function Dashboard() {
 
             </div>
 
+          ) : loadErrors.lots ? (
+            <div className="dash-empty dash-data-error">
+              <span className="dash-empty-icon">
+                <MapPin size={22} aria-hidden="true" />
+              </span>
+              <h3>Parking locations couldn’t be loaded</h3>
+              <p>Check your connection, then try again.</p>
+              <button type="button" className="dash-empty-action" onClick={retryDashboardLoad}>
+                Try again
+              </button>
+            </div>
+
           ) : nearby.length === 0 ? (
 
             <div className="dash-empty">
-
-              {query.trim()
-                ? "No parking locations match your search."
-                : "No parking locations available right now."}
-
+              <span className="dash-empty-icon">
+                <MapPin size={22} aria-hidden="true" />
+              </span>
+              <h3>
+                {query.trim()
+                  ? "No locations found"
+                  : "No parking locations available"}
+              </h3>
+              <p>
+                {query.trim()
+                  ? "Try another parking lot name or neighborhood."
+                  : "Check Explore for more parking options."}
+              </p>
+              {query.trim() ? (
+                <button type="button" className="dash-empty-action" onClick={() => setQuery("")}>
+                  Clear search
+                </button>
+              ) : (
+                <Link to="/explore" className="dash-empty-action">
+                  Explore parking <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              )}
             </div>
 
           ) : (
@@ -747,6 +771,7 @@ function Dashboard() {
                     {
                       lot,
                       total,
+                      slotRecords,
                       available,
                       price,
                       km,
@@ -760,7 +785,7 @@ function Dashboard() {
                         : null;
 
                     const pct =
-                      total > 0
+                      total > 0 && slotRecords >= total
                         ? Math.min(
                             100,
                             Math.round(
@@ -771,7 +796,13 @@ function Dashboard() {
                           )
                         : 0;
 
+                    const availabilityKnown =
+                      total > 0 && slotRecords >= total;
+
                     const tone =
+                      !availabilityKnown
+                        ? "unavailable"
+                        :
                       available === 0
                         ? "full"
                         : pct <= 25
@@ -786,16 +817,25 @@ function Dashboard() {
                         style={{
                           "--i": i,
                         }}
-                        aria-label={`View details for ${lot.name}`}
+                        aria-label={`View details and booking options for ${lot.name}`}
                       >
 
                         <div className="dash-lot-media">
 
                           <img
                             src={getParkingImage(lot)}
-                            alt=""
+                            alt={`${lot.name} parking`}
                             loading="lazy"
                           />
+                          <span className="dash-lot-tag">
+                            {!availabilityKnown
+                              ? "Availability unavailable"
+                              : available === 0
+                              ? "Full"
+                              : pct <= 25
+                              ? "Limited spaces"
+                              : "Spaces available"}
+                          </span>
 
                         </div>
 
@@ -823,6 +863,7 @@ function Dashboard() {
 
                             {distance && (
                               <span className="dash-lot-dist">
+                                <MapPin size={12} aria-hidden="true" />
                                 {distance}
                               </span>
                             )}
@@ -838,11 +879,13 @@ function Dashboard() {
                                 aria-hidden="true"
                               />
 
-                              {available}{" "}
-
-                              {available === 1
-                                ? "slot"
-                                : "slots"}
+                              {availabilityKnown
+                                ? `${available} ${
+                                    available === 1
+                                      ? "slot"
+                                      : "slots"
+                                  }`
+                                : "Availability unavailable"}
 
                             </span>
 
@@ -866,8 +909,25 @@ function Dashboard() {
 
                           </div>
 
-                          <span className="dash-btn-outline">
-                            View Details
+                          {availabilityKnown && total > 0 && (
+                            <div
+                              className="dash-lot-progress"
+                              role="progressbar"
+                              aria-label={`${available} of ${total} parking spaces available`}
+                              aria-valuemin={0}
+                              aria-valuemax={100}
+                              aria-valuenow={pct}
+                            >
+                              <span style={{ width: `${pct}%` }} />
+                            </div>
+                          )}
+
+                          <span className="dash-lot-capacity">
+                            {total > 0 ? `${total} total spaces` : "Parking details"}
+                          </span>
+
+                          <span className="dash-lot-action">
+                            View &amp; book <ArrowRight size={15} aria-hidden="true" />
                           </span>
 
                         </div>
@@ -886,122 +946,135 @@ function Dashboard() {
             RECENT BOOKING
             =================================================== */}
 
-        {!loading &&
-          recentBooking && (
-
-            <section
-              className="dash-section"
-              aria-labelledby="dash-recent-title"
-            >
-
-              <div className="dash-section-head">
-
-                <h2
-                  id="dash-recent-title"
-                  className="dash-section-title"
-                >
-                  Recent Booking
-                </h2>
-
-              </div>
-
-              <Link
-                to="/bookings"
-                className="dash-recent"
+        <section
+          className="dash-section dash-recent-section"
+          aria-labelledby="dash-recent-title"
+        >
+          <div className="dash-section-head">
+            <div className="dash-section-intro">
+              <h2
+                id="dash-recent-title"
+                className="dash-section-title"
               >
+                Recent booking
+              </h2>
+              <p className="dash-section-sub">
+                A quick look at your latest reservation.
+              </p>
+            </div>
+            {!loading && (recentBooking || loadErrors.bookings) && (
+              <Link to="/bookings" className="dash-section-link">
+                View booking history <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            )}
+          </div>
 
-                <img
-                  className="dash-recent-img"
-                  src={getParkingImage({
-                    name:
-                      recentBooking.parking_lot ||
-                      recentBooking.lot_name,
-                  })}
-                  alt=""
-                  loading="lazy"
-                />
+          {loading ? (
+            <div className="dash-recent-skeleton" aria-label="Loading recent booking">
+              <span />
+              <div>
+                <i />
+                <i />
+              </div>
+            </div>
+          ) : loadErrors.bookings ? (
+            <div className="dash-recent-empty dash-data-error">
+              <span className="dash-recent-empty-icon">
+                <CalendarDays size={21} aria-hidden="true" />
+              </span>
+              <div className="dash-recent-empty-copy">
+                <h3>Recent booking couldn’t be loaded</h3>
+                <p>Your booking history is still available to retry.</p>
+              </div>
+              <button type="button" className="dash-recent-empty-link" onClick={retryDashboardLoad}>
+                Try again <ArrowRight size={15} aria-hidden="true" />
+              </button>
+            </div>
 
-                <div className="dash-recent-body">
+          ) : recentBooking ? (
+            <Link to="/bookings" className="dash-recent">
+              <img
+                className="dash-recent-img"
+                src={getParkingImage({
+                  name: recentBooking.parking_lot || recentBooking.lot_name,
+                })}
+                alt={`${recentBooking.parking_lot || recentBooking.lot_name || "Parking"} location`}
+                loading="lazy"
+              />
 
-                  <div className="dash-recent-top">
-
+              <div className="dash-recent-body">
+                <div className="dash-recent-top">
+                  <div>
+                    <span className="dash-recent-kicker">Most recent reservation</span>
                     <h3 className="dash-lot-name">
-
                       {recentBooking.parking_lot ||
                         recentBooking.lot_name ||
-                        "ParkEase Lot"}
-
+                        "Parking reservation"}
                     </h3>
-
-                    <span
-                      className={statusClass(
-                        recentBooking.status
-                      )}
-                    >
-                      {statusLabel(
-                        recentBooking.status
-                      )}
-                    </span>
-
                   </div>
 
-                  <p className="dash-recent-line">
-
-                    {[
-                      recentBooking.brand,
-                      recentBooking.model,
-                    ]
-                      .filter(Boolean)
-                      .join(" ") ||
-
-                      recentBooking.vehicle_number ||
-
-                      "Vehicle not specified"}
-
-                    {recentBooking.slot_number
-                      ? ` · Slot ${recentBooking.slot_number}`
-                      : ""}
-
-                  </p>
-
-                  <p className="dash-recent-line dash-recent-when">
-
-                    <CalendarDays
-                      size={13}
-                      aria-hidden="true"
-                    />
-
-                    {formatBookingDate(
-                      recentBooking.booking_date
-                    )}
-
-                    <Clock
-                      size={13}
-                      aria-hidden="true"
-                    />
-
-                    {formatTime12(
-                      recentBooking.start_time
-                    )}
-
-                    {" – "}
-
-                    {formatTime12(
-                      recentBooking.end_time
-                    )}
-
-                  </p>
-
+                  <span className={statusClass(recentBooking.status)}>
+                    {statusLabel(recentBooking.status)}
+                  </span>
                 </div>
 
-                <span className="dash-btn-outline dash-recent-btn">
-                  View Booking
-                </span>
+                {recentBooking.location && (
+                  <p className="dash-recent-line">
+                    <MapPin size={14} aria-hidden="true" />
+                    {recentBooking.location}
+                  </p>
+                )}
 
+                <p className="dash-recent-line">
+                  <Car size={14} aria-hidden="true" />
+                  {[
+                    recentBooking.brand,
+                    recentBooking.model,
+                  ]
+                    .filter(Boolean)
+                    .join(" ") ||
+                    recentBooking.vehicle_number ||
+                    recentBooking.vehicle_type ||
+                    "Vehicle not specified"}
+                  {recentBooking.slot_number
+                    ? ` · Slot ${recentBooking.slot_number}`
+                    : ""}
+                </p>
+
+                <p className="dash-recent-line dash-recent-when">
+                  <CalendarDays size={14} aria-hidden="true" />
+                  {formatBookingDate(recentBooking.booking_date)}
+                  {recentBooking.start_time && (
+                    <>
+                      <Clock size={14} aria-hidden="true" />
+                      {formatTime12(recentBooking.start_time)}
+                      {recentBooking.end_time
+                        ? ` – ${formatTime12(recentBooking.end_time)}`
+                        : ""}
+                    </>
+                  )}
+                </p>
+              </div>
+
+              <span className="dash-recent-btn">
+                View booking <ArrowRight size={15} aria-hidden="true" />
+              </span>
+            </Link>
+          ) : (
+            <div className="dash-recent-empty">
+              <span className="dash-recent-empty-icon">
+                <CalendarDays size={21} aria-hidden="true" />
+              </span>
+              <div className="dash-recent-empty-copy">
+                <h3>No bookings yet</h3>
+                <p>Your parking reservations will appear here.</p>
+              </div>
+              <Link to="/explore" className="dash-recent-empty-link">
+                Find parking <ArrowRight size={15} aria-hidden="true" />
               </Link>
-
-            </section>
+            </div>
           )}
+        </section>
 
         {/* ===================================================
             BOOK A SLOT

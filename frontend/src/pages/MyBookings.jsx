@@ -1,10 +1,26 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  ArrowUpRight,
+  CalendarDays,
+  CheckCircle2,
+  CircleParking,
+  Clock3,
+  Search,
+  XCircle,
+} from "lucide-react";
 
 import Navbar from "../components/Navbar";
-import BookingCard from "../components/BookingCard";
-import { CalendarIcon } from "../components/Icons";
+import BookingCard, { getBookingStatus } from "../components/BookingCard";
 import { getMyBookings, getVehicles } from "../services/api";
+import "./MyBookings.css";
+
+const EMPTY_SUMMARY = {
+  total: 0,
+  confirmed: 0,
+  completed: 0,
+  cancelled: 0,
+};
 
 function MyBookings() {
   const [bookings, setBookings] = useState([]);
@@ -13,6 +29,17 @@ function MyBookings() {
   const [toast, setToast] = useState("");
 
   const toastTimerRef = useRef(null);
+
+  const summary = bookings.reduce((counts, booking) => {
+    counts.total += 1;
+
+    const status = getBookingStatus(booking.status).key;
+    if (status === "confirmed") counts.confirmed += 1;
+    if (status === "completed") counts.completed += 1;
+    if (status === "cancelled") counts.cancelled += 1;
+
+    return counts;
+  }, { ...EMPTY_SUMMARY });
 
   const load = async () => {
     setLoading(true);
@@ -121,98 +148,97 @@ function MyBookings() {
   };
 
   return (
-    <div className="page-wrapper">
+    <div className="page-wrapper bookings-page">
       <Navbar />
 
-      <main className="page-content-narrow">
-        <div
-          style={{
-            display: "flex",
-            alignItems: "flex-start",
-            justifyContent: "space-between",
-            gap: 16,
-            marginBottom: 24,
-            flexWrap: "wrap",
-          }}
-        >
-          <div>
-            <h1 className="text-page-title">
-              My Bookings
-            </h1>
-
-            <p
-              className="text-secondary"
-              style={{ marginTop: 4 }}
-            >
-              View and manage your active and past parking reservations.
-            </p>
+      <main className="page-content bookings-content">
+        <header className="bookings-header">
+          <div className="bookings-heading">
+            <p className="bookings-eyebrow">YOUR PARKING ACTIVITY</p>
+            <h1>My Bookings</h1>
+            <p>Manage your parking reservations and booking history.</p>
           </div>
 
           <Link
             to="/dashboard"
-            className="btn-secondary"
+            className="bookings-find-button"
           >
-            Find Parking
+            <Search size={17} aria-hidden="true" />
+            <span>Find Parking</span>
+            <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
-        </div>
+        </header>
 
         {toast && (
-          <div
-            role="status"
-            style={{
-              marginBottom: 20,
-              padding: "12px 14px",
-              borderRadius: 10,
-              border: "1px solid #BAE6FD",
-              background: "#F0F9FF",
-              color: "#0369A1",
-              fontSize: 14,
-              fontWeight: 600,
-            }}
-          >
+          <div className="bookings-toast" role="status">
             {toast}
           </div>
         )}
 
         {loading && (
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 16,
-            }}
-          >
+          <section className="bookings-summary bookings-summary-loading" aria-label="Loading booking summary">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div className="bookings-summary-skeleton skeleton" key={index} />
+            ))}
+          </section>
+        )}
+
+        {!loading && !error && (
+          <section className="bookings-summary" aria-label="Booking summary">
+            <SummaryCard
+              label="Total bookings"
+              value={summary.total}
+              icon={<CircleParking size={19} />}
+              tone="total"
+            />
+            <SummaryCard
+              label="Confirmed"
+              value={summary.confirmed}
+              icon={<CheckCircle2 size={19} />}
+              tone="confirmed"
+            />
+            <SummaryCard
+              label="Completed"
+              value={summary.completed}
+              icon={<CalendarDays size={19} />}
+              tone="completed"
+            />
+            <SummaryCard
+              label="Cancelled"
+              value={summary.cancelled}
+              icon={<XCircle size={19} />}
+              tone="cancelled"
+            />
+          </section>
+        )}
+
+        {loading && (
+          <div className="bookings-loading-list" aria-label="Loading bookings">
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
                 className="skeleton"
-                style={{
-                  height: 120,
-                  borderRadius: 12,
-                }}
+                aria-hidden="true"
               />
             ))}
           </div>
         )}
 
         {!loading && error && (
-          <div className="empty-state">
-            <p
-              className="empty-state-title"
-              style={{ color: "var(--error)" }}
-            >
+          <div className="bookings-message-panel bookings-error-panel" role="alert">
+            <span className="bookings-message-icon bookings-message-icon-error">
+              <XCircle size={22} />
+            </span>
+            <h2>
               Failed to load bookings
-            </p>
-
-            <p className="empty-state-body">
-              {error}
-            </p>
+            </h2>
+            <p>{error}</p>
 
             <button
-              className="btn-primary"
+              className="bookings-retry-button"
               onClick={load}
             >
-              Try again
+              Try Again
             </button>
           </div>
         )}
@@ -220,40 +246,36 @@ function MyBookings() {
         {!loading &&
           !error &&
           bookings.length === 0 && (
-            <div className="empty-state">
-              <div className="empty-state-icon">
-                <CalendarIcon size={48} />
-              </div>
-
-              <p className="empty-state-title">
-                No bookings yet
+            <div className="bookings-message-panel bookings-empty-panel">
+              <span className="bookings-message-icon">
+                <CircleParking size={24} />
+              </span>
+              <h2>No bookings yet</h2>
+              <p>
+                Your reserved parking spaces will appear here. Find a convenient
+                spot and book your first reservation.
               </p>
-
-              <p className="empty-state-body">
-                Your reserved parking spaces will appear
-                here. Choose a slot on the dashboard to
-                make your first booking.
-              </p>
-
-              <Link
-                to="/dashboard"
-                className="btn-primary"
-              >
-                Book Parking
+              <Link to="/dashboard" className="bookings-find-button">
+                <Search size={17} aria-hidden="true" />
+                <span>Find Parking</span>
+                <ArrowUpRight size={15} aria-hidden="true" />
               </Link>
             </div>
           )}
 
-        {!loading &&
-          !error &&
-          bookings.length > 0 && (
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 14,
-              }}
-            >
+        {!loading && !error && bookings.length > 0 && (
+          <section className="bookings-history">
+            <div className="bookings-history-heading">
+              <div>
+                <p className="bookings-eyebrow">RESERVATIONS</p>
+                <h2>Booking history</h2>
+              </div>
+              <span className="bookings-count">
+                {bookings.length} {bookings.length === 1 ? "booking" : "bookings"}
+              </span>
+            </div>
+
+            <div className="bookings-list">
               {bookings.map((booking) => (
                 <BookingCard
                   key={
@@ -265,9 +287,24 @@ function MyBookings() {
                 />
               ))}
             </div>
-          )}
+          </section>
+        )}
       </main>
     </div>
+  );
+}
+
+function SummaryCard({ label, value, icon, tone }) {
+  return (
+    <article className={`bookings-summary-card bookings-summary-card-${tone}`}>
+      <span className="bookings-summary-icon" aria-hidden="true">
+        {icon}
+      </span>
+      <div>
+        <p>{label}</p>
+        <strong>{value}</strong>
+      </div>
+    </article>
   );
 }
 

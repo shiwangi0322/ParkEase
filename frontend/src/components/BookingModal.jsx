@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import {
   createBooking,
@@ -85,6 +86,8 @@ function BookingModal({
   onClose,
   onBooked,
 }) {
+  const navigate = useNavigate();
+
   /*
    * 1 = Vehicle
    * 2 = Date
@@ -124,6 +127,9 @@ function BookingModal({
     useState(null);
 
   const [paymentData, setPaymentData] =
+    useState(null);
+
+  const [pendingBooking, setPendingBooking] =
     useState(null);
 
   // ==================================================
@@ -734,11 +740,51 @@ function BookingModal({
     razorpay.open();
   };
 
+  const createOrderAndOpenPayment = async (booking) => {
+    const bookingId = booking?.id || booking?.booking_id;
+
+    if (!bookingId) {
+      throw new Error("Booking ID was not returned by the server.");
+    }
+
+    let payment = paymentData;
+    if (
+      !payment?.order?.id ||
+      String(payment.bookingId) !== String(bookingId)
+    ) {
+      const response = await createPaymentOrder(
+        bookingId,
+        estimatedPrice
+      );
+
+      if (!response?.order?.id) {
+        throw new Error("Unable to create payment order.");
+      }
+
+      payment = {
+        ...response,
+        booking,
+        bookingId,
+      };
+      setPaymentData(payment);
+    }
+
+    await openRazorpayPayment({
+      order: {
+        ...payment.order,
+        key_id: payment.key_id,
+      },
+      booking: payment.booking || booking,
+    });
+  };
+
   // ==================================================
   // CREATE BOOKING + PAYMENT
   // ==================================================
 
   const handleConfirm = async () => {
+    if (loading || paymentLoading) return;
+
     setError("");
 
     if (!selectedSlot) {
@@ -801,80 +847,43 @@ function BookingModal({
     }
 
     setLoading(true);
+    let bookingToPay = pendingBooking;
 
     try {
-      // -----------------------------------------------
-      // 1. CREATE PENDING BOOKING
-      // -----------------------------------------------
-
-      const response =
-        await createBooking(
+      if (!bookingToPay) {
+        const response = await createBooking(
           selectedSlot.id,
           date,
           startTime,
           endTime,
-          selectedVehicle?.id ??
-            null
+          selectedVehicle?.id ?? null
         );
 
-      const booking =
-        response?.booking ||
-        response?.data ||
-        response ||
-        {};
+        const booking =
+          response?.booking ||
+          response?.data ||
+          response ||
+          {};
 
-      const bookingId =
-        booking?.id ||
-        booking?.booking_id ||
-        response?.booking_id ||
-        response?.id;
+        const bookingId =
+          booking?.id ||
+          booking?.booking_id ||
+          response?.booking_id ||
+          response?.id;
 
-      if (!bookingId) {
-        throw new Error(
-          "Booking ID was not returned by the server."
-        );
+        if (!bookingId) {
+          throw new Error(
+            "Booking ID was not returned by the server."
+          );
+        }
+
+        bookingToPay = { ...booking, id: bookingId };
+        setPendingBooking(bookingToPay);
       }
-
-      // -----------------------------------------------
-      // 2. CREATE RAZORPAY ORDER
-      // -----------------------------------------------
-
-      const payment =
-        await createPaymentOrder(
-          bookingId,
-          estimatedPrice
-        );
-
-      if (!payment?.order?.id) {
-        throw new Error(
-          "Unable to create payment order."
-        );
-      }
-
-      setPaymentData(payment);
-
-      // -----------------------------------------------
-      // 3. MOVE TO PAYMENT STEP
-      // -----------------------------------------------
 
       setStep(6);
-
-      // -----------------------------------------------
-      // 4. OPEN RAZORPAY
-      // -----------------------------------------------
-
-      await openRazorpayPayment({
-        order: {
-          ...payment.order,
-          key_id:
-            payment.key_id,
-        },
-
-        booking: {
-          ...booking,
-          id: bookingId,
-        },
-      });
+      setPaymentLoading(true);
+      await createOrderAndOpenPayment(bookingToPay);
     } catch (err) {
       console.error(
         "Booking/payment error:",
@@ -893,6 +902,23 @@ function BookingModal({
       }
     } finally {
       setLoading(false);
+      setPaymentLoading(false);
+    }
+  };
+
+  const retryPayment = async () => {
+    if (!pendingBooking || paymentLoading) return;
+
+    setError("");
+    setPaymentLoading(true);
+
+    try {
+      await createOrderAndOpenPayment(pendingBooking);
+    } catch (err) {
+      console.error("Payment retry error:", err);
+      setError(err?.message || "Unable to open payment.");
+    } finally {
+      setPaymentLoading(false);
     }
   };
 
@@ -1002,10 +1028,7 @@ function BookingModal({
           <button
             type="button"
             className="btn-primary"
-            onClick={() => {
-              window.location.href =
-                "/vehicles";
-            }}
+            onClick={() => navigate("/vehicles")}
           >
             Add Vehicle
           </button>
@@ -1450,31 +1473,7 @@ function BookingModal({
           <button
             type="button"
             className="btn-primary"
-            onClick={async () => {
-              try {
-                setError("");
-                setPaymentLoading(true);
-
-                await openRazorpayPayment({
-                  order:
-                    paymentData?.order,
-                  booking:
-                    paymentData?.booking,
-                });
-              } catch (err) {
-                console.error(
-                  "Payment opening error:",
-                  err
-                );
-
-                setError(
-                  err?.message ||
-                    "Unable to open payment."
-                );
-              } finally {
-                setPaymentLoading(false);
-              }
-            }}
+            onClick={retryPayment}
             disabled={paymentLoading}
           >
             {paymentLoading
@@ -1600,10 +1599,7 @@ function BookingModal({
           <button
             type="button"
             className="btn-primary"
-            onClick={() => {
-              window.location.href =
-                "/bookings";
-            }}
+            onClick={() => navigate("/bookings")}
           >
             View My Bookings
           </button>

@@ -1,14 +1,31 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import {
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+  MapPin,
+  RadioTower,
+  ShieldCheck,
+  Zap,
+} from "lucide-react";
 import { login, saveSession } from "../services/api";
+import ParkEaseLogo from "../components/ParkEaseLogo";
+import "./Auth.css";
 
 function Login() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(
+    () => localStorage.getItem("rememberedEmail") || ""
+  );
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [rememberMe, setRememberMe] = useState(
+    () => localStorage.getItem("rememberedEmail") !== null
+  );
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,6 +39,11 @@ function Login() {
     setLoading(true);
     try {
       const res = await login(email, password);
+      if (rememberMe) {
+        localStorage.setItem("rememberedEmail", email.trim());
+      } else {
+        localStorage.removeItem("rememberedEmail");
+      }
       saveSession(res.token, res.user);
       navigate("/dashboard");
     } catch (err) {
@@ -33,55 +55,86 @@ function Login() {
 
   return (
     <div className="auth-page">
-      {/* Brand Hero Left Panel */}
-      <div className="auth-left">
-        <div>
-          <div className="auth-logo-row">
-            <div className="auth-logo-mark">P</div>
-            <span className="auth-logo-text">ParkEase</span>
-          </div>
-          <h1 className="auth-headline">
-            Smart Parking.<br />Made Effortless.
-          </h1>
-          <p className="auth-subtext">
-            Reserve verified parking spaces in seconds. Real-time availability, clear hourly pricing, and zero hassle.
-          </p>
-        </div>
-      </div>
+      <aside className="auth-left">
+        <div className="auth-left-glow auth-left-glow-one" />
+        <div className="auth-left-glow auth-left-glow-two" />
+        <div className="auth-brand-content">
+          <ParkEaseLogo to="/" theme="white" size="medium" className="auth-logo-row" />
 
-      {/* Form Right Panel */}
+          <div className="auth-copy">
+            <div className="auth-eyebrow">SMART PARKING, SIMPLIFIED</div>
+            <h1 className="auth-headline">
+              Smart Parking.<br />
+              <span>Made Effortless.</span>
+            </h1>
+            <p className="auth-subtext">
+              Find your perfect parking spot, reserve instantly, and enjoy a hassle-free journey.
+            </p>
+          </div>
+
+          <div className="auth-parking-visual">
+            <img
+              className="auth-parking-photo"
+              src="/parking/parking-hero.png"
+              alt="A car arriving at a modern parking garage at sunset"
+              fetchPriority="high"
+            />
+            <div className="auth-photo-shade" aria-hidden="true" />
+            <div className="auth-photo-caption">
+              <span><MapPin size={14} /> PARKEASE PARKING</span>
+              <strong>Parking, with a plan.</strong>
+            </div>
+          </div>
+
+          <div className="auth-feature-list">
+            <div className="auth-feature">
+              <div className="auth-feature-icon"><RadioTower size={18} /></div>
+              <span>Real-Time Availability</span>
+            </div>
+            <div className="auth-feature">
+              <div className="auth-feature-icon"><Zap size={18} /></div>
+              <span>Instant Reservation</span>
+            </div>
+            <div className="auth-feature">
+              <div className="auth-feature-icon"><ShieldCheck size={18} /></div>
+              <span>Secure Payments</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
       <div className="auth-right">
         <form onSubmit={handleSubmit} className="auth-card">
-          {/* Mobile Logo Header */}
-          <div className="auth-mobile-logo">
-            <div className="auth-mobile-logo-mark">P</div>
-            <span className="auth-mobile-logo-text">ParkEase</span>
-          </div>
+          <ParkEaseLogo to="/" theme="navy" size="small" className="auth-mobile-logo" />
 
-          <h2 className="auth-title">Welcome back</h2>
-          <p className="auth-subtitle">Sign in to manage your parking bookings.</p>
+          <h2 className="auth-title">Welcome Back!</h2>
+          <p className="auth-subtitle">Your perfect parking spot is just a few clicks away.</p>
 
           <div className="field-group">
-            <label className="field-label">Email address</label>
-            <input
-              type="email"
-              className={`field-input${error ? " error" : ""}`}
-              placeholder="name@example.com"
-              value={email}
-              onChange={(e) => { setEmail(e.target.value); setError(""); }}
-              autoComplete="email"
-              required
-            />
-          </div>
-
-          <div className="field-group">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-              <label className="field-label" style={{ marginBottom: 0 }}>Password</label>
-            </div>
-            <div className="password-input-wrapper">
+            <label className="field-label" htmlFor="login-email">Email address</label>
+            <div className="auth-input-wrapper">
+              <Mail className="auth-input-icon" size={18} />
               <input
+                id="login-email"
+                type="email"
+                className={`field-input auth-field-input${error ? " error" : ""}`}
+                placeholder="name@example.com"
+                value={email}
+                onChange={(e) => { setEmail(e.target.value); setError(""); }}
+                autoComplete="email"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="field-group">
+            <label className="field-label" htmlFor="login-password">Password</label>
+            <div className="auth-input-wrapper password-input-wrapper">
+              <LockKeyhole className="auth-input-icon" size={18} />
+              <input
+                id="login-password"
                 type={showPassword ? "text" : "password"}
-                className={`field-input${error ? " error" : ""}`}
+                className={`field-input auth-field-input auth-password-input${error ? " error" : ""}`}
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => { setPassword(e.target.value); setError(""); }}
@@ -94,14 +147,23 @@ function Login() {
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? "Hide" : "Show"}
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
           </div>
 
+          <label className="auth-checkbox-row">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+            />
+            <span>Remember me</span>
+          </label>
+
           {error && (
-            <div className="error-text" style={{ marginBottom: 16 }}>
-              <span>⚠️</span> {error}
+            <div className="auth-error" role="alert">
+              {error}
             </div>
           )}
 

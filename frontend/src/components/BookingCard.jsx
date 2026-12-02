@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { CalendarDays, Clock3, MapPin } from "lucide-react";
 import { cancelBooking } from "../services/api";
-import { VehicleTypeIcon, CalendarIcon } from "./Icons";
+import { VehicleTypeIcon } from "./Icons";
 
 function formatTime12(t) {
   if (!t) return "";
@@ -42,9 +43,37 @@ const VEHICLE_TYPE_LABELS = {
   auto: "Auto",
 };
 
+export function getBookingStatus(statusValue) {
+  const rawStatus = statusValue == null ? "" : String(statusValue).trim();
+  const normalizedStatus = rawStatus.toLowerCase();
+
+  if (normalizedStatus === "confirmed" || normalizedStatus === "active") {
+    return { key: "confirmed", label: "Confirmed" };
+  }
+
+  if (normalizedStatus === "completed") {
+    return { key: "completed", label: "Completed" };
+  }
+
+  if (normalizedStatus === "cancelled" || normalizedStatus === "canceled") {
+    return { key: "cancelled", label: "Cancelled" };
+  }
+
+  if (!rawStatus) {
+    return { key: "unknown", label: "Status unavailable" };
+  }
+
+  const label = rawStatus
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+  return { key: "unknown", label };
+}
+
 function BookingCard({ booking, onCancelled }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState("");
 
   const bookingId = booking.booking_id || booking.id;
 
@@ -57,12 +86,9 @@ function BookingCard({ booking, onCancelled }) {
     booking.location ||
     "Main Parking Area";
 
-  const status = booking.status || "confirmed";
-
-  const isConfirmed =
-    status === "confirmed" || status === "active";
-
-  const isCompleted = status === "completed";
+  const statusInfo = getBookingStatus(booking.status);
+  const canCancel =
+    String(booking.status || "").trim().toLowerCase() === "confirmed";
 
   /*
    * VEHICLE INFORMATION
@@ -120,166 +146,97 @@ function BookingCard({ booking, onCancelled }) {
 
     try {
       await cancelBooking(bookingId);
-      onCancelled();
+      setCancelError("");
+      setConfirmOpen(false);
+      onCancelled?.();
     } catch (err) {
-      alert(err.message || "Failed to cancel booking");
+      setCancelError(err.message || "Failed to cancel booking.");
     } finally {
       setCancelling(false);
-      setConfirmOpen(false);
     }
-  };
-
-  const getStatusBadge = () => {
-    if (isConfirmed) {
-      return (
-        <span className="badge badge-confirmed">
-          Confirmed
-        </span>
-      );
-    }
-
-    if (isCompleted) {
-      return (
-        <span className="badge badge-completed">
-          Completed
-        </span>
-      );
-    }
-
-    return (
-      <span className="badge badge-cancelled">
-        Cancelled
-      </span>
-    );
   };
 
   return (
-    <div className="booking-card">
-
-      <div className="booking-card-header">
-        <div className="booking-card-title-row">
-          <span className="booking-card-slot">
-            Slot {booking.slot_number}
+    <article className="booking-card my-booking-card">
+      <header className="my-booking-card-header">
+        <div className="my-booking-card-heading">
+          <span className="my-booking-slot">Slot {booking.slot_number}</span>
+          <span
+            className={`my-booking-status my-booking-status-${statusInfo.key}`}
+            aria-label={`Booking status: ${statusInfo.label}`}
+          >
+            <span className="my-booking-status-dot" aria-hidden="true" />
+            {statusInfo.label}
           </span>
-
-          {getStatusBadge()}
-
           {booking.slot_vehicle_type && (
-            <span className="badge badge-type">
+            <span className="my-booking-type">
               {booking.slot_vehicle_type}
             </span>
           )}
         </div>
 
-        <span className="booking-card-id">
+        <span className="booking-card-id my-booking-id">
           Booking #{bookingId}
         </span>
-      </div>
+      </header>
 
-      <div className="booking-card-body">
-
-        {/* PARKING LOCATION */}
-        <div className="booking-card-field">
-          <div className="booking-card-field-label">
-            Parking Location
-          </div>
-
-          <div className="booking-card-field-value">
-            {lotName} · {location}
-          </div>
+      <section className="my-booking-location">
+        <span className="my-booking-location-icon" aria-hidden="true">
+          <MapPin size={18} />
+        </span>
+        <div>
+          <p className="booking-card-field-label">Parking location</p>
+          <h3>{lotName}</h3>
+          <p className="my-booking-address">{location}</p>
         </div>
+      </section>
 
-        {/* SCHEDULE */}
-        <div className="booking-card-field">
-          <div className="booking-card-field-label">
-            Schedule
+      <div className="booking-card-body my-booking-details">
+        <section className="booking-card-field my-booking-field">
+          <div className="booking-card-field-label">Booking date</div>
+          <div className="booking-card-field-value my-booking-field-value">
+            <CalendarDays size={16} aria-hidden="true" />
+            <span>{booking.booking_date || "—"}</span>
           </div>
+        </section>
 
-          <div
-            className="booking-card-field-value"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-            }}
-          >
-            <CalendarIcon size={13} />
-
+        <section className="booking-card-field my-booking-field">
+          <div className="booking-card-field-label">Time</div>
+          <div className="booking-card-field-value my-booking-field-value">
+            <Clock3 size={16} aria-hidden="true" />
             <span>
-              {booking.booking_date} ·{" "}
-              {formatTime12(booking.start_time)} –{" "}
-              {formatTime12(booking.end_time)}
+              {formatTime12(booking.start_time) || "—"}
+              {" – "}
+              {formatTime12(booking.end_time) || "—"}
             </span>
           </div>
-        </div>
+        </section>
 
-        {/* VEHICLE DETAILS */}
-        <div className="booking-card-field">
-
+        <section className="booking-card-field my-booking-field my-booking-vehicle-field">
           <div className="booking-card-field-label">
             Vehicle Details
             {vehicleTypeLabel
               ? ` · ${vehicleTypeLabel}`
               : ""}
           </div>
-
           {hasVehicle ? (
-            <div
-              className="booking-card-field-value"
-              style={{
-                display: "flex",
-                alignItems: "flex-start",
-                gap: 8,
-              }}
-            >
-
-              <span
-                style={{
-                  display: "flex",
-                  marginTop: 2,
-                }}
-              >
+            <div className="booking-card-field-value my-booking-vehicle">
+              <span className="my-booking-vehicle-icon" aria-hidden="true">
                 <VehicleTypeIcon
                   type={vehicleTypeRaw}
-                  size={15}
+                  size={18}
                 />
               </span>
-
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 2,
-                }}
-              >
-
+              <div className="my-booking-vehicle-copy">
                 {vehicleName && (
-                  <span style={{ fontWeight: 600 }}>
-                    {vehicleName}
-                  </span>
+                  <strong>{vehicleName}</strong>
                 )}
-
                 {vehicleNumber && (
-                  <span
-                    style={{
-                      letterSpacing: "0.03em",
-                    }}
-                  >
-                    {vehicleNumber}
-                  </span>
+                  <span className="my-booking-registration">{vehicleNumber}</span>
                 )}
-
                 {vehicleColor && (
-                  <span
-                    style={{
-                      fontSize: 13,
-                      color: "var(--text-secondary)",
-                    }}
-                  >
-                    {vehicleColor}
-                  </span>
+                  <span className="my-booking-color">{vehicleColor}</span>
                 )}
-
               </div>
             </div>
           ) : (
@@ -287,66 +244,39 @@ function BookingCard({ booking, onCancelled }) {
               Vehicle not specified
             </div>
           )}
-        </div>
+        </section>
 
-        {/* TOTAL AMOUNT */}
         {booking.total_amount != null && (
-          <div className="booking-card-field">
-
-            <div className="booking-card-field-label">
-              Total Amount
-            </div>
-
+          <section className="booking-card-field my-booking-field my-booking-amount-field">
+            <div className="booking-card-field-label">Total amount</div>
             <div className="booking-card-amount">
               {formatAmount(booking.total_amount)}
             </div>
-
-          </div>
+          </section>
         )}
-
       </div>
 
-      {/* CANCEL BOOKING */}
-      {isConfirmed && (
-        <div className="booking-card-footer">
-
+      {canCancel && (
+        <footer className="booking-card-footer my-booking-card-footer">
           {confirmOpen ? (
-            <div
-              className="confirm-strip"
-              style={{
-                width: "100%",
-                justifyContent: "flex-end",
-              }}
-            >
-
-              <span
-                style={{
-                  fontSize: 13,
-                  color: "var(--text-secondary)",
-                  marginRight: "auto",
-                }}
-              >
+            <div className="my-booking-confirm-strip">
+              <span className="my-booking-confirm-text">
                 Cancel this reservation?
               </span>
-
+              {cancelError && (
+                <span className="my-booking-cancel-error" role="alert">
+                  {cancelError}
+                </span>
+              )}
               <button
-                className="btn-secondary"
-                style={{
-                  padding: "6px 12px",
-                  fontSize: 12,
-                }}
+                className="my-booking-keep-button"
                 onClick={() => setConfirmOpen(false)}
                 disabled={cancelling}
               >
                 Keep
               </button>
-
               <button
-                className="btn-danger"
-                style={{
-                  padding: "6px 12px",
-                  fontSize: 12,
-                }}
+                className="my-booking-confirm-cancel"
                 onClick={handleCancel}
                 disabled={cancelling}
               >
@@ -354,34 +284,21 @@ function BookingCard({ booking, onCancelled }) {
                   ? "Cancelling..."
                   : "Confirm cancel"}
               </button>
-
             </div>
           ) : (
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                width: "100%",
+            <button
+              className="my-booking-cancel-button"
+              onClick={() => {
+                setCancelError("");
+                setConfirmOpen(true);
               }}
             >
-              <button
-                className="btn-secondary"
-                style={{
-                  padding: "6px 12px",
-                  fontSize: 12,
-                  color: "var(--error)",
-                }}
-                onClick={() => setConfirmOpen(true)}
-              >
-                Cancel Booking
-              </button>
-            </div>
+              Cancel Booking
+            </button>
           )}
-
-        </div>
+        </footer>
       )}
-
-    </div>
+    </article>
   );
 }
 

@@ -1,111 +1,269 @@
-# ParkEase
+# 🚗 ParkEase — Smart Parking Discovery & Booking Platform
 
-A parking discovery and booking app: browse parking lots, view real-time slot
-availability on a map, reserve a slot for one of your vehicles, and manage
-your bookings.
+ParkEase is a web-based parking discovery and reservation platform that helps users find available parking spaces, explore parking locations on a map, book slots for their vehicles, and manage their reservations.
 
-```
+The platform provides a convenient way to discover parking availability and simplify the parking experience.
+
+## ✨ Key Features
+
+- **Parking Discovery:** Browse available parking lots.
+- **Interactive Map:** View parking locations using geographical coordinates.
+- **Slot Availability:** Explore available parking slots.
+- **Vehicle Management:** Add and manage registered vehicles.
+- **Online Booking:** Reserve parking slots for your vehicles.
+- **Booking Management:** View and cancel your reservations.
+- **User Authentication:** Secure registration and login using JWT authentication.
+- **Payment Integration:** Razorpay integration for payment processing.
+
+## 🛠️ Tech Stack
+
+| Component | Technologies |
+|---|---|
+| Frontend | React, Vite, CSS |
+| Backend | Node.js, Express.js |
+| Database | PostgreSQL |
+| Authentication | JWT, bcryptjs |
+| Payments | Razorpay |
+| API Communication | REST API |
+| Deployment | Render |
+
+## 📁 Project Structure
+
+```text
 ParkEase/
-├── backend/     Express + PostgreSQL API (port 5000)
-├── frontend/    React + Vite client (port 5173 in dev)
+├── backend/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── migrations/
+│   ├── routes/
+│   ├── db.js
+│   ├── server.js
+│   └── package.json
+│
+├── frontend/
+│   ├── src/
+│   │   ├── pages/
+│   │   └── ...
+│   ├── package.json
+│   └── ...
+│
 └── README.md
 ```
 
-## 1. Backend setup
+## ⚙️ Getting Started
+
+Follow these instructions to run ParkEase locally.
+
+### Prerequisites
+
+Make sure you have installed:
+
+- [Node.js](https://nodejs.org/)
+- [PostgreSQL](https://www.postgresql.org/)
+- npm (included with Node.js)
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/shiwangi0322/ParkEase.git
+cd ParkEase
+```
+
+### 2. Backend Setup
+
+Navigate to the backend directory:
 
 ```bash
 cd backend
 npm install
 ```
 
-Create a `.env` file in `backend/` (copy `.env.example`) and fill in your
-real local values:
+Create a `.env` file inside the `backend/` directory. You can use `.env.example` as a reference if available.
 
-```
+Add your local database configuration:
+
+```env
+PORT=5000
+
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=parkease
 DB_USER=your_db_user
 DB_PASSWORD=your_db_password
-JWT_SECRET=replace_with_a_long_random_secret
-PORT=5000
+
+JWT_SECRET=your_long_random_secret
 ```
 
-You need a PostgreSQL database with `users`, `lots`, `slots`, `vehicles`,
-and `bookings` tables already created (this project does not include a
-schema migration — it assumes your existing database).
+**Database Requirements**
 
-Start the server:
+Create a PostgreSQL database and ensure the required tables exist before starting the backend:
+
+- `users`
+- `lots`
+- `slots`
+- `vehicles`
+- `bookings`
+- `payments`
+
+The backend expects an existing database schema. Database schema creation is not automatically handled by the application.
+
+Start the backend:
 
 ```bash
 npm start
 ```
 
-The API will be available at `http://localhost:5000`.
+Backend development URL:
 
-## 2. Frontend setup
+```text
+http://localhost:5000
+```
+
+### 3. Frontend Setup
+
+Open a new terminal from the project root and navigate to the frontend directory:
 
 ```bash
 cd frontend
 npm install
 ```
 
-Create a `.env` file in `frontend/` (copy `.env.example`):
+Create a `.env` file inside `frontend/`:
 
-```
+```env
 VITE_API_BASE_URL=http://localhost:5000
 ```
 
-Start the dev server:
+Start the frontend development server:
 
 ```bash
 npm run dev
 ```
 
-The app will be available at `http://localhost:5173`.
+Frontend URL:
 
-To build for production:
+```text
+http://localhost:5173
+```
+
+### 4. Production Build
+
+To generate an optimized frontend production build:
 
 ```bash
+cd frontend
 npm run build
 ```
 
-## API endpoints
+The generated production files will be available in the `frontend/dist/` directory.
 
-| Method | Path                        | Auth required |
-|--------|-----------------------------|---------------|
-| POST   | `/api/auth/register`        | No            |
-| POST   | `/api/auth/login`           | No            |
-| GET    | `/api/lots`                 | No            |
-| GET    | `/api/slots`                | No            |
-| POST   | `/api/vehicles`             | Yes           |
-| GET    | `/api/vehicles`             | Yes           |
-| POST   | `/api/bookings`             | Yes           |
-| GET    | `/api/my-bookings`          | Yes           |
-| PATCH  | `/api/bookings/:id/cancel`  | Yes           |
+## 🔗 API Endpoints
 
-Authenticated requests need `Authorization: Bearer <token>` from the login
-response.
+All backend API routes use the `/api` prefix.
 
-## Notes
+| Method | Endpoint | Authentication |
+|---|---|---|
+| POST | `/api/auth/register` | No |
+| POST | `/api/auth/login` | No |
+| GET | `/api/lots` | No |
+| GET | `/api/slots` | No |
+| POST | `/api/vehicles` | Yes |
+| GET | `/api/vehicles` | Yes |
+| POST | `/api/bookings` | Yes |
+| GET | `/api/my-bookings` | Yes |
+| PATCH | `/api/bookings/:id/cancel` | Yes |
 
-- `GET /api/lots` only returns lots that have `latitude`/`longitude` set in
-  the database — this is existing backend behavior, unchanged.
-- The map on the Explore page only plots lots that have coordinates; lots
-  without them still appear in the list, just not on the map.
+### Authentication
 
-## Pricing & slot data migration
+Protected endpoints require a JWT token obtained from the login response.
 
-If your existing data has all slots priced at a single flat rate (e.g. ₹50/hr)
-and/or is missing bike/scooter slots, run the migration once against your
-real database:
+Include the token in the request header:
 
-```bash
-psql -U <your_db_user> -d <your_db_name> -f backend/migrations/002_fix_pricing_and_slots.sql
+```http
+Authorization: Bearer YOUR_JWT_TOKEN
 ```
 
-This is safe to run on production data:
-- It only **updates** `price_per_hour` on existing rows (car → ₹30/hr, bike/scooter → ₹15/hr).
-- It only **inserts** new slot rows for a lot if that lot has zero slots of a given type yet (idempotent — safe to re-run).
-- It **never deletes** rows and never touches `users`, `vehicles`, or `bookings`.
-- It syncs `lots.total_slots` to the real slot count per lot, which is what fixes incorrect "Total Capacity"/"Available Slots" numbers on the dashboard.
+## 🗺️ Map & Location Support
+
+ParkEase uses latitude and longitude coordinates to display parking locations on the Explore page.
+
+- Parking lots with valid coordinates are displayed on the map.
+- Parking lots without coordinates can still appear in the parking list.
+- The `/api/lots` endpoint returns only lots that have latitude and longitude values.
+
+Ensure parking locations have valid coordinates for map visibility.
+
+## 💰 Pricing & Slot Data Migration
+
+If your existing database contains incorrect parking prices or is missing bike and scooter slots, you can run the provided SQL migration.
+
+Migration file:
+
+```text
+backend/migrations/002_fix_pricing_and_slots.sql
+```
+
+Run the migration from the project root:
+
+```bash
+psql -U YOUR_DB_USER -d YOUR_DB_NAME -f backend/migrations/002_fix_pricing_and_slots.sql
+```
+
+### What This Migration Does
+
+- Updates existing car slot pricing to ₹30/hour.
+- Updates existing bike and scooter slot pricing to ₹15/hour.
+- Inserts bike and scooter slots for lots that do not already have slots of those vehicle types.
+- Synchronizes `lots.total_slots` with the actual slot count.
+
+**Important:** Review the SQL migration and take a database backup before running it against production data. The migration is designed to be re-runnable and does not delete existing rows or modify users, vehicles, or bookings.
+
+## 🚀 Deployment
+
+The application can be deployed using Render.
+
+### Backend Deployment
+
+- Create a new Render Web Service.
+- Connect the ParkEase GitHub repository.
+- Select the `main` branch.
+- Set the Root Directory to `backend`.
+- Build Command: `npm install`
+- Start Command: `npm start`
+- Add the required environment variables.
+- Connect your hosted PostgreSQL database.
+
+### Frontend Deployment
+
+- Create a Render Static Site.
+- Connect the same GitHub repository.
+- Set the Root Directory to `frontend`.
+- Build Command: `npm install && npm run build`
+- Publish Directory: `dist`
+- Set `VITE_API_BASE_URL` to your deployed backend URL.
+
+For production, make sure the backend CORS configuration allows requests from your deployed frontend domain.
+
+**Security Note:** Never commit `.env` files, database passwords, JWT secrets, or payment credentials to GitHub.
+
+## 🔮 Future Enhancements
+
+- Real-time parking availability updates.
+- Advanced parking search and filtering.
+- Improved map-based navigation.
+- Booking notifications and reminders.
+- Enhanced payment and booking history.
+- Admin dashboard for parking management.
+
+## 👨‍💻 Author
+
+**ParkEase Development Team**
+
+GitHub Repository: [shiwangi0322/ParkEase](https://github.com/shiwangi0322/ParkEase)
+
+---
+
+⭐ If you find ParkEase useful, consider giving the repository a star!
+
+**ParkEase — Find Your Spot. Park with Ease.**

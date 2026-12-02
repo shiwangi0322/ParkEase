@@ -83,6 +83,65 @@ body{background:var(--ref-bg)}
 @media (max-width:900px){.page-content,.page-content-narrow{padding:18px 16px 84px}.explore-list,.vehicles-grid{grid-template-columns:1fr 1fr}.parking-map-container{height:420px}}
 @media (max-width:640px){.navbar{height:58px}.navbar-inner{height:58px;padding:0 14px}.navbar-logo-text{font-size:16px}.navbar-logo-mark{width:30px;height:30px}.page-content,.page-content-narrow{padding:14px 12px 84px}.explore-list,.vehicles-grid{grid-template-columns:1fr}.parking-map-container{height:390px}.slot-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.modal-sheet{max-height:94vh;padding:20px 16px 24px}.bottom-tab-bar{padding-top:7px}.bottom-tab-item{font-size:9px;padding:5px 8px}.bottom-tab-item svg{width:18px;height:18px}}
 
+/* Shared type system: Manrope for headings, Inter for all UI and body copy. */
+body,
+button,
+input,
+select,
+textarea,
+label {
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.text-page-title,
+.text-section-title,
+.text-card-title,
+.dash-hero-title,
+.auth-headline,
+.auth-title,
+.modal-title,
+.settings-title-row h1 {
+  font-family: var(--font-heading);
+  text-wrap: pretty;
+}
+
+h1 { font-size: clamp(1.75rem, 2.8vw, 2.5rem); font-weight: 700; line-height: 1.16; letter-spacing: -.04em; }
+h2 { font-size: clamp(1.45rem, 2.1vw, 2rem); font-weight: 600; line-height: 1.25; letter-spacing: -.03em; }
+h3 { font-size: clamp(1.125rem, 1.5vw, 1.375rem); font-weight: 600; line-height: 1.35; letter-spacing: -.02em; }
+h4, h5, h6 { font-weight: 600; line-height: 1.4; letter-spacing: -.015em; }
+
+.text-page-title { font-weight: 700; line-height: 1.2; }
+.text-section-title { font-weight: 600; line-height: 1.3; }
+.text-card-title { font-weight: 600; line-height: 1.4; }
+.text-secondary,
+.text-body,
+.text-caption { font-family: var(--font-body); }
+
+.dash .dash-hero-title,
+.auth-brand-content .auth-headline,
+.auth-card .auth-title,
+.landing-intro h1 {
+  font-weight: 700;
+}
+
+.auth-card .field-label {
+  font-weight: 600;
+}
+
+.navbar-link,
+.navbar-username,
+.btn-primary,
+.btn-secondary,
+.explore-filter-chip {
+  font-family: var(--font-body);
+  font-weight: 600;
+}
 
 /* =========================================================
    VEHICLES - UI POLISH

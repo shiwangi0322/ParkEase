@@ -75,7 +75,7 @@ const externalParkingIcon = new L.DivIcon({
   className: "parking-map-external-marker",
 
   html:
-    `<div class="parking-map-external-pin">P</div>`,
+    `<div class="parking-map-external-pin"><span>P</span></div>`,
 
   iconSize: [30, 38],
 
@@ -399,7 +399,11 @@ function ParkingRoute({
 // PARKING MAP
 // ==================================================
 
-function ParkingMap({ lots = [] }) {
+function ParkingMap({
+  lots = [],
+  statsByLotId,
+  onViewParking,
+}) {
   const [userPosition, setUserPosition] =
     useState(null);
 
@@ -475,7 +479,7 @@ function ParkingMap({ lots = [] }) {
                   : ""
               }"
             >
-              P
+              <span>P</span>
             </div>
           `,
 
@@ -634,12 +638,7 @@ function ParkingMap({ lots = [] }) {
   ) {
     return (
       <div
-        className="parking-map-wrap"
-        style={{
-          minHeight: 280,
-          display: "grid",
-          placeItems: "center",
-        }}
+        className="parking-map-wrap parking-map-wrap--empty"
       >
         <div className="empty-state">
           <p className="empty-state-title">
@@ -714,43 +713,9 @@ function ParkingMap({ lots = [] }) {
       {userPosition &&
         routeDestination && (
           <div
-            style={{
-              position: "absolute",
-
-              top: 12,
-
-              left: 12,
-
-              zIndex: 1000,
-
-              background: "#FFFFFF",
-
-              borderRadius: 12,
-
-              padding:
-                "10px 14px",
-
-              boxShadow:
-                "0 4px 16px rgba(0,0,0,0.16)",
-
-              minWidth: 170,
-
-              pointerEvents:
-                "none",
-            }}
+            className="parking-map-route-info"
           >
-
-            <div
-              style={{
-                fontSize: 11,
-
-                fontWeight: 600,
-
-                color: "#6B7280",
-
-                marginBottom: 4,
-              }}
-            >
+            <div className="parking-map-route-label">
               To{" "}
               {routeDestination.name}
             </div>
@@ -758,13 +723,7 @@ function ParkingMap({ lots = [] }) {
 
             {routeLoading ? (
               <div
-                style={{
-                  fontSize: 13,
-
-                  fontWeight: 600,
-
-                  color: "#374151",
-                }}
+                className="parking-map-route-caption"
               >
                 Calculating route…
               </div>
@@ -773,17 +732,7 @@ function ParkingMap({ lots = [] }) {
               routeInfo.durationMinutes != null ? (
 
               <>
-                <div
-                  style={{
-                    fontSize: 17,
-
-                    fontWeight: 750,
-
-                    color: "#111827",
-                  }}
-                >
-                  🚗{" "}
-
+              <div className="parking-map-route-value">
                   {routeInfo.distanceKm <
                   1
                     ? `${Math.round(
@@ -795,19 +744,8 @@ function ParkingMap({ lots = [] }) {
                       )} km`}
                 </div>
 
-
-                <div
-                  style={{
-                    marginTop: 3,
-
-                    fontSize: 13,
-
-                    fontWeight: 600,
-
-                    color: "#6B7280",
-                  }}
-                >
-                  ⏱️ About{" "}
+                <div className="parking-map-route-caption">
+                  About{" "}
                   {
                     routeInfo.durationMinutes
                   }{" "}
@@ -818,13 +756,7 @@ function ParkingMap({ lots = [] }) {
             ) : (
 
               <div
-                style={{
-                  fontSize: 13,
-
-                  fontWeight: 600,
-
-                  color: "#6B7280",
-                }}
+                className="parking-map-route-caption"
               >
                 Route unavailable
               </div>
@@ -882,6 +814,8 @@ function ParkingMap({ lots = [] }) {
                 lat,
                 lng
               );
+            const lotStats =
+              statsByLotId?.get(String(lot.id));
 
             return (
               <Marker
@@ -934,7 +868,34 @@ function ParkingMap({ lots = [] }) {
                         lot.location}
                     </div>
 
+                    {(typeof lotStats?.available === "number" ||
+                      lotStats?.price != null) && (
+                      <div className="parking-map-popup-stats">
+                        {typeof lotStats?.available === "number" && (
+                          <span className="parking-map-popup-available">
+                            {lotStats.available}{" "}
+                            {lotStats.available === 1 ? "space" : "spaces"}
+                          </span>
+                        )}
+                        {lotStats?.price != null && (
+                          <span className="parking-map-popup-price">
+                            ₹{lotStats.price}/hr
+                          </span>
+                        )}
+                      </div>
+                    )}
 
+                    {(directionsUrl || onViewParking) && (
+                      <div className="parking-map-popup-actions">
+                    {onViewParking && (
+                      <button
+                        type="button"
+                        className="parking-map-popup-view"
+                        onClick={() => onViewParking(lot)}
+                      >
+                        View details
+                      </button>
+                    )}
                     {directionsUrl && (
                       <a
                         href={
@@ -967,6 +928,8 @@ function ParkingMap({ lots = [] }) {
 
                         Get Directions
                       </a>
+                    )}
+                      </div>
                     )}
 
                   </div>
@@ -1190,7 +1153,7 @@ function ParkingMap({ lots = [] }) {
 
       <button
         type="button"
-
+        className="parking-map-locate-btn"
         onClick={
           useMyLocation
         }
@@ -1199,48 +1162,6 @@ function ParkingMap({ lots = [] }) {
 
         aria-label="Use my location"
 
-        style={{
-          position:
-            "absolute",
-
-          right: 12,
-
-          bottom: 12,
-
-          zIndex: 1000,
-
-          display:
-            "inline-flex",
-
-          alignItems:
-            "center",
-
-          gap: 6,
-
-          padding:
-            "9px 12px",
-
-          border: "none",
-
-          borderRadius: 10,
-
-          background:
-            "#FFFFFF",
-
-          color:
-            "#111827",
-
-          fontSize: 12,
-
-          fontWeight: 700,
-
-          cursor: locating
-            ? "wait"
-            : "pointer",
-
-          boxShadow:
-            "0 4px 14px rgba(0,0,0,0.16)",
-        }}
       >
 
         <LocateIcon size={15} />
@@ -1258,34 +1179,7 @@ function ParkingMap({ lots = [] }) {
 
       {loadingExternalParking && (
         <div
-          style={{
-            position:
-              "absolute",
-
-            top: 92,
-
-            left: 12,
-
-            zIndex: 1000,
-
-            padding:
-              "7px 10px",
-
-            borderRadius: 9,
-
-            background:
-              "#FFFFFF",
-
-            boxShadow:
-              "0 4px 14px rgba(0,0,0,0.12)",
-
-            fontSize: 11,
-
-            fontWeight: 600,
-
-            color:
-              "#6B7280",
-          }}
+          className="parking-map-external-loading"
         >
           Finding nearby parking…
         </div>
@@ -1298,36 +1192,7 @@ function ParkingMap({ lots = [] }) {
 
       {locationError && (
         <div
-          style={{
-            position:
-              "absolute",
-
-            left: 12,
-
-            right: 12,
-
-            bottom: 12,
-
-            zIndex: 999,
-
-            padding:
-              "9px 12px",
-
-            borderRadius: 10,
-
-            background:
-              "#FFFFFF",
-
-            boxShadow:
-              "0 4px 14px rgba(0,0,0,0.12)",
-
-            fontSize: 12,
-
-            fontWeight: 600,
-
-            color:
-              "#B91C1C",
-          }}
+          className="parking-map-locate-error"
         >
           {locationError}
         </div>

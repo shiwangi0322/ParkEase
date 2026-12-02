@@ -1,147 +1,186 @@
-import { VehicleTypeIcon, PencilIcon, TrashIcon } from "./Icons";
+import {
+  BadgeCheck,
+  CircleAlert,
+  CircleCheck,
+  CircleX,
+  Clock3,
+  Pencil,
+  Star,
+  Trash2,
+} from "lucide-react";
+import { VehicleTypeIcon } from "./Icons";
+import carImage from "../pages/vehicle-images/CAR.png";
+import bikeImage from "../pages/vehicle-images/bike.png";
+import scooterImage from "../pages/vehicle-images/SCOOTER.png";
+
+const VEHICLE_IMAGES = {
+  car: carImage,
+  bike: bikeImage,
+  scooter: scooterImage,
+};
 
 const COLOR_MAP = {
   white: "#f8fafc",
-  silver: "#CBD5E1",
-  grey: "#94A3B8",
-  gray: "#94A3B8",
-  black: "#0F172A",
-  blue: "#2563EB",
-  red: "#DC2626",
-  green: "#16A34A",
-  yellow: "#FBBF24",
-  orange: "#F97316",
-  brown: "#92400E",
-  purple: "#7C3AED",
+  silver: "#cbd5e1",
+  grey: "#94a3b8",
+  gray: "#94a3b8",
+  black: "#0f172a",
+  blue: "#2563eb",
+  red: "#dc2626",
+  green: "#16a34a",
+  yellow: "#fbbf24",
+  orange: "#f97316",
+  brown: "#92400e",
+  purple: "#7c3aed",
 };
 
-function getColorHex(colorStr) {
-  if (!colorStr) return "#CBD5E1";
+const VERIFICATION_STATES = {
+  verified: {
+    label: "Registration verified",
+    className: "verified",
+    Icon: BadgeCheck,
+  },
+  pending: {
+    label: "Verification pending",
+    className: "pending",
+    Icon: Clock3,
+  },
+  failed: {
+    label: "Verification failed",
+    className: "failed",
+    Icon: CircleX,
+  },
+  rejected: {
+    label: "Verification failed",
+    className: "failed",
+    Icon: CircleX,
+  },
+  unverified: {
+    label: "Not verified",
+    className: "pending",
+    Icon: CircleAlert,
+  },
+};
 
-  return (
-    COLOR_MAP[colorStr.toLowerCase()] ||
-    "#CBD5E1"
-  );
-}
-
-function VehicleCard({ vehicle, onEdit, onDelete }) {
-  const typeName = vehicle.vehicle_type
-    ? vehicle.vehicle_type.charAt(0).toUpperCase() +
-      vehicle.vehicle_type.slice(1)
-    : "Unknown";
-
+function VehicleCard({
+  vehicle,
+  onEdit,
+  onDelete,
+  onSetDefault,
+  settingDefault = false,
+}) {
+  const type = String(vehicle.vehicle_type || "unknown").toLowerCase();
+  const typeName = type === "unknown"
+    ? "Vehicle"
+    : type.charAt(0).toUpperCase() + type.slice(1);
   const displayName =
-    [vehicle.brand, vehicle.model]
-      .filter(Boolean)
-      .join(" ") || "Unknown Vehicle";
+    [vehicle.brand, vehicle.model].filter(Boolean).join(" ") ||
+    "Vehicle details";
+  const color = vehicle.color
+    ? vehicle.color.charAt(0).toUpperCase() + vehicle.color.slice(1)
+    : "Colour not added";
+  const verification =
+    VERIFICATION_STATES[String(vehicle.verification_status || "").toLowerCase()];
+  const VerificationIcon = verification?.Icon || CircleAlert;
+  const artType = ["car", "bike", "scooter", "auto"].includes(type)
+    ? type
+    : "car";
+  const vehicleImage = VEHICLE_IMAGES[artType];
 
   return (
-    <div className="vehicle-card">
-
-      {/* Default Badge */}
-      {vehicle.is_default && (
-        <span className="vehicle-card-default-marker badge badge-default">
-          Default
-        </span>
-      )}
-
-      {/* Header */}
-      <div className="vehicle-card-header">
-
-        <div className="vehicle-icon-box">
-          <VehicleTypeIcon
-            type={vehicle.vehicle_type}
-            size={22}
+    <article className="vehicle-card garage-card">
+      <div className={`garage-card-art garage-card-art--${artType}`}>
+        {vehicleImage ? (
+          <img
+            className={`garage-card-image garage-card-image--${artType}`}
+            src={vehicleImage}
+            alt={`${typeName} illustration`}
+            loading="lazy"
           />
+        ) : (
+          <div className="garage-card-art-icon">
+            <VehicleTypeIcon type={artType} size={88} />
+          </div>
+        )}
+        {vehicle.is_default && (
+          <span className="garage-default-badge">
+            <Star size={12} fill="currentColor" />
+            Default vehicle
+          </span>
+        )}
+      </div>
+
+      <div className="garage-card-content">
+        <div className="garage-card-heading">
+          <div style={{ minWidth: 0 }}>
+            <h2 className="garage-card-name" title={displayName}>
+              {displayName}
+            </h2>
+            <p className="garage-type-label">{typeName}</p>
+          </div>
         </div>
 
-        <div className="vehicle-card-info">
+        <div className="garage-plate" aria-label={`Registration ${vehicle.vehicle_number}`}>
+          <span className="garage-plate-country">IND</span>
+          <span className="garage-plate-number">{vehicle.vehicle_number}</span>
+        </div>
 
-          <div
-            className="vehicle-card-name"
-            title={displayName}
-          >
-            {displayName}
-          </div>
+        <div className="garage-card-details">
+          <span
+            className="garage-color-dot"
+            style={{ backgroundColor: COLOR_MAP[String(vehicle.color || "").toLowerCase()] || "#cbd5e1" }}
+            aria-hidden="true"
+          />
+          <span>{color}</span>
+        </div>
 
-          <div className="vehicle-card-number">
-            {vehicle.vehicle_number}
-          </div>
+        <div
+          className={`garage-verification garage-verification--${verification?.className || "pending"}`}
+          title={vehicle.verification_status || "Verification status unavailable"}
+        >
+          <VerificationIcon size={15} />
+          <span>{verification?.label || "Verification status unavailable"}</span>
+        </div>
 
-          <div
-            className="vehicle-card-meta"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              marginTop: 4,
-            }}
-          >
-            <span className="badge badge-type">
-              {typeName}
+        <div className="garage-card-actions">
+          {!vehicle.is_default && (
+            <button
+              type="button"
+              className="garage-card-action garage-card-action--default"
+              onClick={() => onSetDefault(vehicle)}
+              disabled={settingDefault}
+              aria-label={`Set ${displayName} as default vehicle`}
+            >
+              <Star size={14} />
+              {settingDefault ? "Updating..." : "Set as default"}
+            </button>
+          )}
+          {vehicle.is_default && (
+            <span className="garage-card-action garage-card-action--default" aria-live="polite">
+              <CircleCheck size={14} />
+              Default selected
             </span>
-
-            {vehicle.color && (
-              <span
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 4,
-                  fontSize: 12,
-                  color: "var(--text-muted)",
-                }}
-              >
-                <span
-                  style={{
-                    display: "inline-block",
-                    width: 8,
-                    height: 8,
-                    borderRadius: "50%",
-                    background: getColorHex(vehicle.color),
-                    border:
-                      "1px solid rgba(0,0,0,0.15)",
-                    flexShrink: 0,
-                  }}
-                />
-
-                {vehicle.color.charAt(0).toUpperCase() +
-                  vehicle.color.slice(1)}
-              </span>
-            )}
-          </div>
-
+          )}
+          <button
+            type="button"
+            className="garage-card-action"
+            onClick={() => onEdit(vehicle)}
+            aria-label={`Edit ${displayName}`}
+          >
+            <Pencil size={14} />
+            Edit
+          </button>
+          <button
+            type="button"
+            className="garage-card-action garage-card-action--delete"
+            onClick={() => onDelete(vehicle)}
+            aria-label={`Delete ${displayName}`}
+          >
+            <Trash2 size={14} />
+          </button>
         </div>
       </div>
-
-      {/* Actions */}
-      <div className="vehicle-card-actions">
-
-        <button
-          className="btn-secondary"
-          style={{
-            padding: "7px 14px",
-            fontSize: 13,
-          }}
-          onClick={() => onEdit(vehicle)}
-        >
-          <PencilIcon />
-          Edit
-        </button>
-
-        <button
-          className="btn-danger"
-          style={{
-            padding: "7px 14px",
-            fontSize: 13,
-          }}
-          onClick={() => onDelete(vehicle)}
-        >
-          <TrashIcon />
-          Delete
-        </button>
-
-      </div>
-    </div>
+    </article>
   );
 }
 

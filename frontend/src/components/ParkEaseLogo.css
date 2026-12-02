@@ -1,0 +1,59 @@
+.parkease-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.parkease-logo-icon {
+  width: 35px;
+  height: 35px;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 7px 14px rgba(36, 107, 253, 0.18));
+}
+
+.parkease-logo-text {
+  font-family: "Manrope", "Inter", system-ui, sans-serif;
+  font-size: 21px;
+  line-height: 1;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -1.1px;
+}
+
+.parkease-logo-navy .parkease-logo-text {
+  color: #10264a;
+}
+
+.parkease-logo-white .parkease-logo-text {
+  color: #ffffff;
+}
+
+.parkease-logo-small .parkease-logo-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.parkease-logo-small .parkease-logo-text {
+  font-size: 17px;
+  letter-spacing: -.8px;
+}
+
+.parkease-logo-large .parkease-logo-icon {
+  width: 41px;
+  height: 41px;
+}
+
+.parkease-logo-large .parkease-logo-text {
+  font-size: 24px;
+}
+
+@media (max-width: 560px) {
+  .parkease-logo-small .parkease-logo-icon {
+    width: 24px;
+    height: 24px;
+  }
+}

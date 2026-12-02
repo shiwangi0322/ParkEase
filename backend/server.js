@@ -11,9 +11,15 @@ const bookingRoutes = require("./routes/bookingRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
 
 const app = express();
-
-app.use(cors());
-app.use(express.json());
+app.use(
+  cors({
+    origin: [
+      "https://parkease-shiwangi.netlify.app",
+      "http://localhost:5173",
+    ],
+    credentials: true,
+  })
+);
 
 const PORT = Number(process.env.PORT) || 5000;
 

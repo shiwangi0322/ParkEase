@@ -50,11 +50,15 @@ app.get("/", (req, res) => {
 
 app.get("/db-test", async (req, res) => {
   try {
-    const result = await pool.query("SELECT NOW()");
+    const result = await pool.query(
+  "SELECT current_database() AS database, current_user AS db_user, NOW() AS time"
+);
 
     res.json({
       message: "Database connected successfully",
-      time: result.rows[0].now,
+      database: result.rows[0].database,
+      user: result.rows[0].db_user,
+      time: result.rows[0].time,
     });
   } catch (error) {
     console.error("Database error:", error);

@@ -98,7 +98,7 @@ function NewHome() {
   }, [loading]);
 
   const featuredLots = useMemo(() => {
-    return lots.slice(0, 6).map((lot) => {
+    const lotsWithStats = lots.map((lot) => {
       const lotSlots = slotsForLot(slots, lot.id);
       const total = Number(lot.total_slots ?? lotSlots.length);
       const available = lotSlots.filter(
@@ -113,6 +113,17 @@ function NewHome() {
         price: lowestRate(lotSlots),
       };
     });
+
+    const visibleLots = lotsWithStats.slice(0, 3);
+    const topiwalaCenter = lotsWithStats.find(
+      (lot) => String(lot.name || "").trim().toLowerCase() === "topiwala center"
+    );
+
+    if (topiwalaCenter && !visibleLots.some((lot) => lot.id === topiwalaCenter.id)) {
+      visibleLots.push(topiwalaCenter);
+    }
+
+    return visibleLots;
   }, [lots, slots]);
 
   const availableSpaceCount = useMemo(() => {
@@ -253,7 +264,7 @@ function NewHome() {
               </button>
             </div>
           ) : (
-            featuredLots.slice(0, 3).map((lot) => {
+            featuredLots.map((lot) => {
               const availabilityLabel = !lot.availabilityKnown
                 ? "Availability unavailable"
                 : lot.available === 0

@@ -20,6 +20,10 @@ export const parkingImages = {
   "HI LIFE MALL": "/parking/park2.png",
   "FULERUM BUILDING": "/parking/park3.png",
   "MCGM PARKING LOT KALINA": "/parking/park4.png",
+  "THAKUR MALL": "/parking/thakur-mall.png",
+  "RAGHULEELA MALL": "/parking/raghuleela-mall.png",
+  "THAKUR MALL PARKING": "/parking/thakur-mall.png",
+  "RAGHULEELA MALL PARKING": "/parking/raghuleela-mall.png",
 };
 
 /**

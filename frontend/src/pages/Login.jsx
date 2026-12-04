@@ -6,48 +6,78 @@ import {
   LockKeyhole,
   Mail,
   MapPin,
+  Phone,
   RadioTower,
   ShieldCheck,
   Zap,
 } from "lucide-react";
 import { login, saveSession } from "../services/api";
 import ParkEaseLogo from "../components/ParkEaseLogo";
+import { isValidEmail, isValidMobileNumber } from "../utils/authValidation";
 import "./Auth.css";
 
 function Login() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState(
-    () => localStorage.getItem("rememberedEmail") || ""
+  const [loginMethod, setLoginMethod] = useState(
+    () => localStorage.getItem("rememberedLoginMethod") === "mobile" ? "mobile" : "email"
+  );
+  const [identifier, setIdentifier] = useState(
+    () => localStorage.getItem("rememberedLoginIdentifier") || localStorage.getItem("rememberedEmail") || ""
   );
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [rememberMe, setRememberMe] = useState(
-    () => localStorage.getItem("rememberedEmail") !== null
+    () => localStorage.getItem("rememberedLoginIdentifier") !== null || localStorage.getItem("rememberedEmail") !== null
   );
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
-    if (!email || !password) {
-      setError("Please enter your email and password.");
+    if (!identifier.trim()) {
+      setError(loginMethod === "email"
+        ? "Please enter your email address."
+        : "Please enter your mobile number.");
+      return;
+    }
+
+    if (loginMethod === "email" && !isValidEmail(identifier)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    if (loginMethod === "mobile" && !isValidMobileNumber(identifier)) {
+      setError("Enter a valid mobile number, such as 98765 43210 or +91 98765 43210.");
+      return;
+    }
+
+    if (!password) {
+      setError("Please enter your password.");
       return;
     }
 
     setLoading(true);
     try {
-      const res = await login(email, password);
+      const res = await login(identifier.trim(), password);
       if (rememberMe) {
-        localStorage.setItem("rememberedEmail", email.trim());
+        localStorage.setItem("rememberedLoginIdentifier", identifier.trim());
+        localStorage.setItem("rememberedLoginMethod", loginMethod);
+        if (loginMethod === "email") {
+          localStorage.setItem("rememberedEmail", identifier.trim());
+        } else {
+          localStorage.removeItem("rememberedEmail");
+        }
       } else {
+        localStorage.removeItem("rememberedLoginIdentifier");
+        localStorage.removeItem("rememberedLoginMethod");
         localStorage.removeItem("rememberedEmail");
       }
       saveSession(res.token, res.user);
       navigate("/dashboard");
     } catch (err) {
-      setError(err.message || "Invalid email or password.");
+      setError(err.message || "Unable to sign in. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -110,18 +140,41 @@ function Login() {
           <h2 className="auth-title">Welcome Back!</h2>
           <p className="auth-subtitle">Your perfect parking spot is just a few clicks away.</p>
 
+          <div className="auth-login-methods" role="group" aria-label="Choose login method">
+            <button
+              type="button"
+              className={`auth-login-method${loginMethod === "email" ? " auth-login-method-active" : ""}`}
+              aria-pressed={loginMethod === "email"}
+              onClick={() => { setLoginMethod("email"); setError(""); }}
+            >
+              Email
+            </button>
+            <button
+              type="button"
+              className={`auth-login-method${loginMethod === "mobile" ? " auth-login-method-active" : ""}`}
+              aria-pressed={loginMethod === "mobile"}
+              onClick={() => { setLoginMethod("mobile"); setError(""); }}
+            >
+              Mobile Number
+            </button>
+          </div>
+
           <div className="field-group">
-            <label className="field-label" htmlFor="login-email">Email address</label>
+            <label className="field-label" htmlFor="login-identifier">
+              {loginMethod === "email" ? "Email address" : "Mobile number"}
+            </label>
             <div className="auth-input-wrapper">
-              <Mail className="auth-input-icon" size={18} />
+              {loginMethod === "email"
+                ? <Mail className="auth-input-icon" size={18} />
+                : <Phone className="auth-input-icon" size={18} />}
               <input
-                id="login-email"
-                type="email"
+                id="login-identifier"
+                type={loginMethod === "email" ? "email" : "tel"}
                 className={`field-input auth-field-input${error ? " error" : ""}`}
-                placeholder="name@example.com"
-                value={email}
-                onChange={(e) => { setEmail(e.target.value); setError(""); }}
-                autoComplete="email"
+                placeholder={loginMethod === "email" ? "name@example.com" : "+91 98765 43210"}
+                value={identifier}
+                onChange={(e) => { setIdentifier(e.target.value); setError(""); }}
+                autoComplete={loginMethod === "email" ? "email" : "tel"}
                 required
               />
             </div>

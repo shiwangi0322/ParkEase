@@ -6,6 +6,7 @@ import {
   LockKeyhole,
   Mail,
   MapPin,
+  Phone,
   RadioTower,
   ShieldCheck,
   UserRound,
@@ -13,12 +14,14 @@ import {
 } from "lucide-react";
 import { register } from "../services/api";
 import ParkEaseLogo from "../components/ParkEaseLogo";
+import { isValidEmail, isValidMobileNumber } from "../utils/authValidation";
 import "./Auth.css";
 
 function Register() {
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [mobileNumber, setMobileNumber] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -41,7 +44,10 @@ function Register() {
 
   const validate = () => {
     if (!name.trim()) return "Full name is required.";
-    if (!/^\S+@\S+\.\S+$/.test(email)) return "Enter a valid email address.";
+    if (!isValidEmail(email)) return "Enter a valid email address.";
+    if (!isValidMobileNumber(mobileNumber)) {
+      return "Enter a valid mobile number, such as 98765 43210 or +91 98765 43210.";
+    }
     if (password.length < 6) return "Password must be at least 6 characters.";
     if (password !== confirm) return "Passwords do not match.";
     if (!acceptedTerms) return "Please accept the terms and conditions to continue.";
@@ -59,7 +65,7 @@ function Register() {
     setError("");
     setLoading(true);
     try {
-      await register(name.trim(), email.trim(), password);
+      await register(name.trim(), email.trim(), mobileNumber.trim(), password);
       setSuccess(true);
       setTimeout(() => navigate("/login"), 1500);
     } catch (err) {
@@ -170,6 +176,23 @@ function Register() {
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); setError(""); }}
                 autoComplete="email"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="field-group">
+            <label className="field-label" htmlFor="register-mobile">Mobile number</label>
+            <div className="auth-input-wrapper">
+              <Phone className="auth-input-icon" size={18} />
+              <input
+                id="register-mobile"
+                type="tel"
+                className="field-input auth-field-input"
+                placeholder="+91 98765 43210"
+                value={mobileNumber}
+                onChange={(e) => { setMobileNumber(e.target.value); setError(""); }}
+                autoComplete="tel"
                 required
               />
             </div>

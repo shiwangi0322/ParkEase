@@ -66,7 +66,7 @@ async function request(
     );
   }
 
-  if (res.status === 401) {
+  if (res.status === 401 && auth) {
     clearSession();
 
     if (window.location.pathname !== "/login") {
@@ -112,21 +112,22 @@ async function request(
 
 /* ---- Auth ---- */
 
-export const register = (name, email, password) =>
+export const register = (name, email, mobileNumber, password) =>
   request("/api/auth/register", {
     method: "POST",
     body: {
       name,
       email,
+      mobile_number: mobileNumber,
       password,
     },
   });
 
-export const login = (email, password) =>
+export const login = (identifier, password) =>
   request("/api/auth/login", {
     method: "POST",
     body: {
-      email,
+      identifier,
       password,
     },
   });

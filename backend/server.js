@@ -20,6 +20,7 @@ const app = express();
 app.use(
   cors({
     origin: [
+      "https://park-ease-ochre.vercel.app",
       "https://parkease-mumbai.netlify.app",
       "https://parkease-shiwangi.netlify.app",
       "http://localhost:5173",
@@ -27,7 +28,6 @@ app.use(
     credentials: true,
   })
 );
-
 // Parse incoming JSON and form data
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

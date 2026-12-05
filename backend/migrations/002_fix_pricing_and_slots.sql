@@ -2,6 +2,7 @@
 -- Safe to run multiple times. Never drops tables or deletes existing rows.
 -- Does not touch users, vehicles, or bookings.
 
+BEGIN TRANSACTION;
 BEGIN;
 
 -- 1. Fix pricing per vehicle type on EXISTING slots (UPDATE only, no data loss)

@@ -114,13 +114,16 @@ function NewHome() {
       };
     });
 
-    const visibleLots = lotsWithStats.slice(0, 3);
+    const visibleLots = lotsWithStats.slice(0, 6);
     const topiwalaCenter = lotsWithStats.find(
       (lot) => String(lot.name || "").trim().toLowerCase() === "topiwala center"
     );
 
-    if (topiwalaCenter && !visibleLots.some((lot) => lot.id === topiwalaCenter.id)) {
-      visibleLots.push(topiwalaCenter);
+    if (
+      topiwalaCenter &&
+      !visibleLots.some((lot) => String(lot.id) === String(topiwalaCenter.id))
+    ) {
+      visibleLots[visibleLots.length - 1] = topiwalaCenter;
     }
 
     return visibleLots;
@@ -244,7 +247,7 @@ function NewHome() {
 
         <div className="new-location-grid new-location-grid-live" aria-live="polite">
           {loading ? (
-            Array.from({ length: 3 }, (_, index) => (
+            Array.from({ length: 6 }, (_, index) => (
               <div className="new-location-live-skeleton" key={index} aria-hidden="true" />
             ))
           ) : error ? (

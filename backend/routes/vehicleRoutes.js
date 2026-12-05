@@ -10,14 +10,10 @@ const {
   getVehicleById,
   updateVehicle,
   deleteVehicle,
-  verifyVehicle,
 } = require("../controllers/vehicleController");
 
 // Every vehicle route requires a logged-in user
 router.use(authenticateToken);
-
-/* Verify vehicle registration number */
-router.post("/verify", verifyVehicle);
 
 /* Vehicle CRUD */
 router.post("/", createVehicle);

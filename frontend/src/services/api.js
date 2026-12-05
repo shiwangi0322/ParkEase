@@ -188,16 +188,6 @@ export const cancelBooking = (id) =>
 
 /* ---- Vehicles ---- */
 
-/* Verify vehicle registration number */
-export const verifyVehicle = (vehicle_number) =>
-  request("/api/vehicles/verify", {
-    method: "POST",
-    auth: true,
-    body: {
-      vehicle_number,
-    },
-  });
-
 /* Get all vehicles */
 export const getVehicles = () =>
   request("/api/vehicles", {

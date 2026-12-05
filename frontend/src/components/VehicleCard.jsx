@@ -1,9 +1,5 @@
 import {
-  BadgeCheck,
-  CircleAlert,
   CircleCheck,
-  CircleX,
-  Clock3,
   Pencil,
   Star,
   Trash2,
@@ -34,34 +30,6 @@ const COLOR_MAP = {
   purple: "#7c3aed",
 };
 
-const VERIFICATION_STATES = {
-  verified: {
-    label: "Registration verified",
-    className: "verified",
-    Icon: BadgeCheck,
-  },
-  pending: {
-    label: "Verification pending",
-    className: "pending",
-    Icon: Clock3,
-  },
-  failed: {
-    label: "Verification failed",
-    className: "failed",
-    Icon: CircleX,
-  },
-  rejected: {
-    label: "Verification failed",
-    className: "failed",
-    Icon: CircleX,
-  },
-  unverified: {
-    label: "Not verified",
-    className: "pending",
-    Icon: CircleAlert,
-  },
-};
-
 function VehicleCard({
   vehicle,
   onEdit,
@@ -79,9 +47,6 @@ function VehicleCard({
   const color = vehicle.color
     ? vehicle.color.charAt(0).toUpperCase() + vehicle.color.slice(1)
     : "Colour not added";
-  const verification =
-    VERIFICATION_STATES[String(vehicle.verification_status || "").toLowerCase()];
-  const VerificationIcon = verification?.Icon || CircleAlert;
   const artType = ["car", "bike", "scooter", "auto"].includes(type)
     ? type
     : "car";
@@ -132,14 +97,6 @@ function VehicleCard({
             aria-hidden="true"
           />
           <span>{color}</span>
-        </div>
-
-        <div
-          className={`garage-verification garage-verification--${verification?.className || "pending"}`}
-          title={vehicle.verification_status || "Verification status unavailable"}
-        >
-          <VerificationIcon size={15} />
-          <span>{verification?.label || "Verification status unavailable"}</span>
         </div>
 
         <div className="garage-card-actions">

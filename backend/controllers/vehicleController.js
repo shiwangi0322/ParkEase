@@ -47,280 +47,6 @@ function getErrorDetails(error) {
 }
 
 // =====================================================
-// VERIFY VEHICLE - API SATHI
-// =====================================================
-
-async function verifyVehicle(req, res) {
-  try {
-    let { vehicle_number } = req.body;
-
-    // ---------------------------------------------
-    // Required validation
-    // ---------------------------------------------
-
-    if (!vehicle_number) {
-      return res.status(400).json({
-        success: false,
-        verified: false,
-        verification_status: "unverified",
-        message: "Vehicle number is required.",
-      });
-    }
-
-    // ---------------------------------------------
-    // Normalize vehicle number
-    // ---------------------------------------------
-
-    vehicle_number = normalizeVehicleNumber(vehicle_number);
-
-    // ---------------------------------------------
-    // Vehicle number format validation
-    // ---------------------------------------------
-
-    if (!isValidVehicleNumber(vehicle_number)) {
-      return res.status(400).json({
-        success: false,
-        verified: false,
-        verification_status: "unverified",
-        message:
-          "Please enter a valid Indian vehicle registration number.",
-      });
-    }
-
-    // ---------------------------------------------
-    // API SATHI RC VERIFICATION
-    // ---------------------------------------------
-
-    const apiKey = process.env.API_SATHI_KEY;
-
-    if (!apiKey) {
-      console.error(
-        "API_SATHI_KEY is missing in .env"
-      );
-
-      return res.status(500).json({
-        success: false,
-        verified: false,
-        verification_status: "unverified",
-        message:
-          "Vehicle verification API key is not configured.",
-      });
-    }
-
-    // ---------------------------------------------
-    // Log request
-    // ---------------------------------------------
-
-    console.log(
-      "Checking vehicle with API Sathi:",
-      vehicle_number
-    );
-
-    // ---------------------------------------------
-    // Call API Sathi
-    // ---------------------------------------------
-
-    const apiResponse = await fetch(
-      "https://apisathi.in/gw/v1/vehicle-rc-v1/",
-      {
-        method: "POST",
-
-        headers: {
-          "Content-Type": "application/json",
-          "X-API-Key": apiKey,
-        },
-
-        body: JSON.stringify({
-          rc_number: vehicle_number,
-        }),
-      }
-    );
-
-    // ---------------------------------------------
-    // Read API response
-    // ---------------------------------------------
-
-    let apiData = null;
-
-    try {
-      apiData = await apiResponse.json();
-    } catch {
-      apiData = null;
-    }
-
-    // ---------------------------------------------
-    // Console logs
-    // ---------------------------------------------
-
-    console.log(
-      "API SATHI STATUS:",
-      apiResponse.status
-    );
-
-    console.log(
-      "API SATHI RESPONSE:",
-      apiData
-    );
-
-    // ---------------------------------------------
-    // API ERROR
-    // ---------------------------------------------
-
-    if (!apiResponse.ok) {
-      const apiMessage =
-        apiData?.error?.message ||
-        apiData?.message ||
-        apiData?.error ||
-        "Vehicle verification service failed.";
-
-      return res.status(apiResponse.status).json({
-        success: false,
-        verified: false,
-        verification_status: "unverified",
-        vehicle_number,
-        message: String(apiMessage),
-        api_error:
-          apiData?.error?.code ||
-          apiData?.code ||
-          null,
-      });
-    }
-
-    // ---------------------------------------------
-    // Get vehicle data
-    // ---------------------------------------------
-
-    const vehicleData =
-      apiData?.data || apiData;
-
-    // ---------------------------------------------
-    // CHECK VERIFIED STATUS
-    // ---------------------------------------------
-
-    const isVerified =
-      apiData?.verified === true ||
-      apiData?.data?.verified === true ||
-      (
-        apiData?.success === true &&
-        Boolean(
-          apiData?.data?.rc_number ||
-          apiData?.data?.registration_number ||
-          apiData?.data?.vehicle_number
-        )
-      );
-
-    // ---------------------------------------------
-    // VERIFIED
-    // ---------------------------------------------
-
-    if (isVerified) {
-      return res.status(200).json({
-        success: true,
-
-        verified: true,
-
-        verification_status: "verified",
-
-        verification_source: "API Sathi",
-
-        verified_at:
-          new Date().toISOString(),
-
-        vehicle_number,
-
-        owner_name:
-          vehicleData?.owner_name ||
-          vehicleData?.ownerName ||
-          null,
-
-        maker_model:
-          vehicleData?.maker_model ||
-          vehicleData?.makerModel ||
-          vehicleData?.maker_and_model ||
-          null,
-
-        fuel_type:
-          vehicleData?.fuel_type ||
-          vehicleData?.fuelType ||
-          null,
-
-        vehicle_class:
-          vehicleData?.vehicle_class ||
-          vehicleData?.vehicleClass ||
-          null,
-
-        registration_date:
-          vehicleData?.registration_date ||
-          vehicleData?.registrationDate ||
-          null,
-
-        insurance_upto:
-          vehicleData?.insurance_upto ||
-          vehicleData?.insuranceUpto ||
-          null,
-
-        fitness_upto:
-          vehicleData?.fitness_upto ||
-          vehicleData?.fitnessUpto ||
-          null,
-
-        message:
-          "Vehicle RC verified successfully.",
-      });
-    }
-
-    // ---------------------------------------------
-    // NOT VERIFIED / NO RECORD
-    // ---------------------------------------------
-
-    return res.status(200).json({
-      success: true,
-
-      verified: false,
-
-      verification_status: "unverified",
-
-      verification_source: "API Sathi",
-
-      verified_at: null,
-
-      vehicle_number,
-
-      owner_name:
-        vehicleData?.owner_name ||
-        vehicleData?.ownerName ||
-        null,
-
-      maker_model:
-        vehicleData?.maker_model ||
-        vehicleData?.makerModel ||
-        null,
-
-      message:
-        apiData?.message ||
-        "Vehicle RC could not be verified.",
-    });
-  } catch (error) {
-    // ---------------------------------------------
-    // Verification error
-    // ---------------------------------------------
-
-    console.error(
-      "Vehicle verification error:",
-      error
-    );
-
-    return res.status(500).json({
-      success: false,
-      verified: false,
-      verification_status: "unverified",
-      message:
-        "Vehicle verification service is currently unavailable.",
-    });
-  }
-}
-
-// =====================================================
 // CREATE VEHICLE
 // =====================================================
 
@@ -339,9 +65,6 @@ async function createVehicle(req, res) {
       model,
       color,
       is_default,
-      verification_status,
-      verification_source,
-      verified_at,
     } = req.body;
 
     // ---------------------------------------------
@@ -411,37 +134,9 @@ async function createVehicle(req, res) {
       });
     }
 
-    // ---------------------------------------------
-    // Verification is OPTIONAL
-    // ---------------------------------------------
-
-    verification_status =
-      verification_status ===
-      "verified"
-        ? "verified"
-        : "unverified";
-
-    // ---------------------------------------------
-    // Do not accept fake verification metadata
-    // ---------------------------------------------
-
-    if (
-      verification_status !==
-      "verified"
-    ) {
-      verification_source = null;
-      verified_at = null;
-    } else {
-      verification_source =
-        verification_source
-          ? String(
-              verification_source
-            ).trim()
-          : null;
-
-      verified_at =
-        verified_at || null;
-    }
+    const verification_status = "unverified";
+    const verification_source = null;
+    const verified_at = null;
 
     // ---------------------------------------------
     // Optional fields
@@ -794,9 +489,6 @@ async function updateVehicle(
       model,
       color,
       is_default,
-      verification_status,
-      verification_source,
-      verified_at,
     } = req.body;
 
     // ---------------------------------------------
@@ -994,56 +686,15 @@ async function updateVehicle(
             .trim()
         : current.color;
 
-    // ---------------------------------------------
-    // Verification
-    // ---------------------------------------------
-
-    if (vehicleNumberChanged) {
-      /*
-        If registration number changes,
-        old verification is no longer valid.
-      */
-
-      verification_status =
-        verification_status ===
-        "verified"
-          ? "verified"
-          : "unverified";
-
-      if (
-        verification_status !==
-        "verified"
-      ) {
-        verification_source =
-          null;
-
-        verified_at =
-          null;
-      }
-    } else {
-      /*
-        Keep existing verification status
-        when registration number did
-        not change.
-      */
-
-      verification_status =
-        verification_status ||
-        current.verification_status ||
-        "unverified";
-
-      verification_source =
-        verification_source !==
-        undefined
-          ? verification_source
-          : current.verification_source;
-
-      verified_at =
-        verified_at !==
-        undefined
-          ? verified_at
-          : current.verified_at;
-    }
+    const verification_status = vehicleNumberChanged
+      ? "unverified"
+      : current.verification_status || "unverified";
+    const verification_source = vehicleNumberChanged
+      ? null
+      : current.verification_source || null;
+    const verified_at = vehicleNumberChanged
+      ? null
+      : current.verified_at || null;
 
     // ---------------------------------------------
     // Default vehicle
@@ -1278,5 +929,4 @@ module.exports = {
   getVehicleById,
   updateVehicle,
   deleteVehicle,
-  verifyVehicle,
 };

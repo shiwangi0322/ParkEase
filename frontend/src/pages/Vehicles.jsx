@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BadgeCheck, CarFront, Plus, Star } from "lucide-react";
+import { CarFront, Plus, Star } from "lucide-react";
 
 import Navbar from "../components/Navbar";
 import VehicleCard from "../components/VehicleCard";
@@ -202,10 +202,6 @@ function Vehicles() {
   };
 
   const defaultVehicle = vehicles.find((vehicle) => vehicle.is_default);
-  const verifiedCount = vehicles.filter(
-    (vehicle) => vehicle.verification_status === "verified"
-  ).length;
-
   return (
     <div className="page-wrapper garage-page">
 
@@ -229,7 +225,7 @@ function Vehicles() {
 
         <section className="garage-summary" aria-label="Vehicle summary">
           {loading ? (
-            [1, 2, 3].map((item) => (
+            [1, 2].map((item) => (
               <div className="garage-stat-skeleton" key={item} aria-hidden="true" />
             ))
           ) : (
@@ -239,13 +235,6 @@ function Vehicles() {
                 <span className="garage-stat-copy">
                   <span className="garage-stat-label">Total vehicles</span>
                   <strong className="garage-stat-value">{vehicles.length}</strong>
-                </span>
-              </article>
-              <article className="garage-stat">
-                <span className="garage-stat-icon"><BadgeCheck size={20} /></span>
-                <span className="garage-stat-copy">
-                  <span className="garage-stat-label">Verified vehicles</span>
-                  <strong className="garage-stat-value">{verifiedCount}</strong>
                 </span>
               </article>
               <article className="garage-stat">

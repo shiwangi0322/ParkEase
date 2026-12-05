@@ -71,7 +71,7 @@
 
 .garage-summary {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   margin-bottom: 24px;
 }
@@ -387,20 +387,6 @@
   background: #c4cad6;
 }
 
-.garage-verification {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  color: #66738a;
-  font-size: 11px;
-  font-weight: 650;
-}
-
-.garage-verification--verified { color: #16835d; }
-.garage-verification--pending { color: #94620a; }
-.garage-verification--failed { color: #c43d4d; }
-
 .garage-card-actions {
   display: flex;
   align-items: center;
@@ -626,39 +612,6 @@
   line-height: 1.5;
 }
 
-.garage-verify-button {
-  min-height: 36px;
-  margin-top: 10px;
-  padding: 0 12px;
-  border-color: #bfdbfe;
-  background: #eff6ff;
-  color: #1d4ed8;
-  font-size: 11px;
-}
-
-.garage-verification-message {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  margin-top: 9px;
-  font-size: 11px;
-  font-weight: 650;
-  line-height: 1.5;
-}
-
-.garage-verification-message svg {
-  flex: 0 0 auto;
-  margin-top: 1px;
-}
-
-.garage-verification-message--success { color: #16835d; }
-.garage-verification-message--failed { color: #c43d4d; }
-.garage-verification-message--checking { color: #65728a; }
-
-.garage-spinner {
-  animation: garage-spin 900ms linear infinite;
-}
-
 .garage-color-row {
   display: flex;
   align-items: center;
@@ -720,10 +673,6 @@
 @keyframes garage-pulse {
   from { background-position: 100% 0; }
   to { background-position: 0 0; }
-}
-
-@keyframes garage-spin {
-  to { transform: rotate(360deg); }
 }
 
 @media (max-width: 700px) {

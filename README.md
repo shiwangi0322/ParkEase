@@ -219,6 +219,18 @@ psql -U YOUR_DB_USER -d YOUR_DB_NAME -f backend/migrations/002_fix_pricing_and_s
 
 **Important:** Review the SQL migration and take a database backup before running it against production data. The migration is designed to be re-runnable and does not delete existing rows or modify users, vehicles, or bookings.
 
+## 📱 Email and Mobile Login
+
+Registration requires a name, email address, mobile number, and password. Existing users remain valid with a `NULL` mobile number and can continue signing in with email.
+
+Before deploying the updated backend, apply the migration to the same PostgreSQL database configured for ParkEase:
+
+```bash
+psql -U YOUR_DB_USER -d YOUR_DB_NAME -f backend/migrations/003_add_mobile_number_to_users.sql
+```
+
+The migration adds a nullable `users.mobile_number` column and a unique index for non-null numbers. It does not delete existing users or change their passwords. Indian 10-digit mobile numbers are stored in `+91` format; international numbers must be provided in E.164 format.
+
 ## 🚀 Deployment
 
 The application can be deployed using Render.

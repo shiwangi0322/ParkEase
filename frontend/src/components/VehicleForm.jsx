@@ -1,12 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  CheckCircle2,
-  CircleAlert,
-  LoaderCircle,
-  ShieldCheck,
-  X,
-} from "lucide-react";
-import { verifyVehicle } from "../services/api";
+import { useEffect, useState } from "react";
+import { X } from "lucide-react";
 import { VehicleTypeIcon } from "./Icons";
 
 const VEHICLE_TYPES = ["car", "bike", "scooter", "auto"];
@@ -57,19 +50,8 @@ function VehicleForm({ initial = null, onSave, onCancel, saving }) {
     is_default: initial?.is_default ?? false,
   });
   const [errors, setErrors] = useState({});
-  const verificationAttemptRef = useRef(0);
-  const [verificationStatus, setVerificationStatus] = useState(
-    initial?.verification_status === "verified" ? "verified" : "idle"
-  );
-  const [verificationMessage, setVerificationMessage] = useState("");
-  const [verificationData, setVerificationData] = useState(
-    initial?.verification_status === "verified"
-      ? { verified: true, verification_status: "verified" }
-      : null
-  );
 
   useEffect(() => {
-    verificationAttemptRef.current += 1;
     setForm({
       vehicle_type: initial?.vehicle_type || "car",
       vehicle_number: initial?.vehicle_number || "",
@@ -79,93 +61,16 @@ function VehicleForm({ initial = null, onSave, onCancel, saving }) {
       is_default: initial?.is_default ?? false,
     });
 
-    if (initial?.verification_status === "verified") {
-      setVerificationStatus("verified");
-      setVerificationData({
-        verified: true,
-        verification_status: "verified",
-      });
-    } else {
-      setVerificationStatus("idle");
-      setVerificationMessage("");
-      setVerificationData(null);
-    }
-
     setErrors({});
   }, [initial]);
-
-  useEffect(
-    () => () => {
-      verificationAttemptRef.current += 1;
-    },
-    []
-  );
 
   const set = (key, value) => {
     setForm((current) => ({ ...current, [key]: value }));
     setErrors((current) => ({ ...current, [key]: "" }));
-
-    if (key === "vehicle_number") {
-      verificationAttemptRef.current += 1;
-      setVerificationStatus("idle");
-      setVerificationMessage("");
-      setVerificationData(null);
-    }
   };
 
   const handleVehicleNumberChange = (value) => {
     set("vehicle_number", value.toUpperCase().replace(/[^A-Z0-9 ]/g, ""));
-  };
-
-  const handleVerifyVehicle = async () => {
-    const normalizedNumber = normalizeVehicleNumber(form.vehicle_number);
-
-    if (!normalizedNumber) {
-      setErrors((current) => ({
-        ...current,
-        vehicle_number: "Vehicle registration number is required.",
-      }));
-      return;
-    }
-
-    if (!isValidVehicleNumber(normalizedNumber)) {
-      setErrors((current) => ({
-        ...current,
-        vehicle_number: "Enter a valid Indian vehicle registration number.",
-      }));
-      return;
-    }
-
-    const attempt = verificationAttemptRef.current + 1;
-    verificationAttemptRef.current = attempt;
-
-    try {
-      setErrors((current) => ({ ...current, vehicle_number: "" }));
-      setVerificationStatus("checking");
-      setVerificationMessage("");
-      setVerificationData(null);
-
-      const data = await verifyVehicle(normalizedNumber);
-      if (verificationAttemptRef.current !== attempt) return;
-
-      setVerificationData(data);
-      if (data?.verified === true) {
-        setVerificationStatus("verified");
-        setVerificationMessage(data.message || "Vehicle registration verified.");
-      } else {
-        setVerificationStatus("failed");
-        setVerificationMessage(
-          data?.message || "Vehicle registration could not be verified."
-        );
-      }
-    } catch (error) {
-      if (verificationAttemptRef.current !== attempt) return;
-      setVerificationStatus("failed");
-      setVerificationData(error?.data || null);
-      setVerificationMessage(
-        error?.data?.message || error?.message || "Vehicle verification failed."
-      );
-    }
   };
 
   const validate = () => {
@@ -180,8 +85,6 @@ function VehicleForm({ initial = null, onSave, onCancel, saving }) {
       errors.vehicle_number = "Vehicle registration number is required.";
     } else if (!isValidVehicleNumber(normalizedNumber)) {
       errors.vehicle_number = "Enter a valid Indian vehicle registration number.";
-    } else if (verificationStatus !== "verified") {
-      errors.vehicle_number = "Verify the registration number before saving.";
     }
 
     return errors;
@@ -203,9 +106,6 @@ function VehicleForm({ initial = null, onSave, onCancel, saving }) {
       model: form.model.trim() || undefined,
       color: form.color.toLowerCase() || undefined,
       is_default: form.is_default,
-      verification_status: verificationStatus,
-      verification_source: verificationData?.verification_source || undefined,
-      verified_at: verificationData?.verified_at || undefined,
     });
   };
 
@@ -228,7 +128,7 @@ function VehicleForm({ initial = null, onSave, onCancel, saving }) {
             <p className="garage-modal-subtitle">
               {isEdit
                 ? "Keep your vehicle information up to date."
-                : "Verify the registration to add it to your garage."}
+                : "Add your vehicle details to your garage."}
             </p>
           </div>
           <button
@@ -286,43 +186,6 @@ function VehicleForm({ initial = null, onSave, onCancel, saving }) {
             <p className="garage-field-hint">
               Enter the number exactly as shown on the registration certificate.
             </p>
-            <button
-              type="button"
-              className="btn-secondary garage-verify-button"
-              onClick={handleVerifyVehicle}
-              disabled={verificationStatus === "checking"}
-            >
-              <ShieldCheck size={15} />
-              {verificationStatus === "checking" ? "Verifying…" : "Verify vehicle"}
-            </button>
-
-            {verificationStatus === "verified" && (
-              <p
-                className="garage-verification-message garage-verification-message--success"
-                role="status"
-              >
-                <CheckCircle2 size={15} />
-                {verificationMessage || "Vehicle registration verified."}
-              </p>
-            )}
-            {verificationStatus === "failed" && (
-              <p
-                className="garage-verification-message garage-verification-message--failed"
-                role="alert"
-              >
-                <CircleAlert size={15} />
-                {verificationMessage || "Vehicle registration could not be verified."}
-              </p>
-            )}
-            {verificationStatus === "checking" && (
-              <p
-                className="garage-verification-message garage-verification-message--checking"
-                role="status"
-              >
-                <LoaderCircle className="garage-spinner" size={15} />
-                Checking registration details…
-              </p>
-            )}
             {errors.vehicle_number && (
               <div className="error-text">{errors.vehicle_number}</div>
             )}
@@ -402,7 +265,7 @@ function VehicleForm({ initial = null, onSave, onCancel, saving }) {
             <button
               type="submit"
               className="btn-primary"
-              disabled={saving || verificationStatus !== "verified"}
+              disabled={saving}
             >
               {saving ? "Saving…" : isEdit ? "Save changes" : "Add to garage"}
             </button>

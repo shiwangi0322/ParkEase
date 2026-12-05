@@ -1,44 +1,71 @@
+
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const pool = require("../db");
+
+const {
+  isValidEmail,
+  normalizeEmail,
+  normalizeLoginIdentifier,
+  normalizeMobileNumber,
+} = require("../utils/authValidation");
 
 // =====================================================
 // REGISTER
 // =====================================================
 async function register(req, res) {
   try {
-    const { name, email, password } = req.body;
+    const {
+      name,
+      email,
+      mobile_number: submittedMobileNumber,
+      password,
+    } = req.body;
 
-    // Validate input
-    if (!name || !email || !password) {
+    const normalizedName = typeof name === "string" ? name.trim() : "";
+    const normalizedEmail = normalizeEmail(email);
+    const mobileNumber = normalizeMobileNumber(submittedMobileNumber);
+
+    if (
+      !normalizedName ||
+      !isValidEmail(normalizedEmail) ||
+      !mobileNumber ||
+      typeof password !== "string" ||
+      !password
+    ) {
       return res.status(400).json({
-        message: "Name, email and password are required",
+        message:
+          "Enter your name, a valid email, a valid mobile number and a password.",
       });
     }
 
-    // Check if email already exists
     const existingUser = await pool.query(
-      "SELECT id FROM users WHERE email = $1",
-      [email]
+      `SELECT email, mobile_number
+       FROM users
+       WHERE LOWER(email) = $1 OR mobile_number = $2
+       LIMIT 1`,
+      [normalizedEmail, mobileNumber]
     );
 
     if (existingUser.rows.length > 0) {
+      if (normalizeEmail(existingUser.rows[0].email) === normalizedEmail) {
+        return res.status(409).json({
+          message: "Email already registered.",
+        });
+      }
+
       return res.status(409).json({
-        message: "Email already registered",
+        message: "Mobile number already registered.",
       });
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create user
     const result = await pool.query(
-      `
-      INSERT INTO users (name, email, password)
-      VALUES ($1, $2, $3)
-      RETURNING id, name, email;
-      `,
-      [name, email, hashedPassword]
+      `INSERT INTO users (name, email, mobile_number, password)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, name, email, mobile_number`,
+      [normalizedName, normalizedEmail, mobileNumber, hashedPassword]
     );
 
     res.status(201).json({
@@ -48,9 +75,26 @@ async function register(req, res) {
   } catch (error) {
     console.error("Registration error:", error);
 
+    if (error.code === "23505") {
+      if (error.constraint?.includes("mobile_number")) {
+        return res.status(409).json({
+          message: "Mobile number already registered.",
+        });
+      }
+
+      if (error.constraint?.includes("email")) {
+        return res.status(409).json({
+          message: "Email already registered.",
+        });
+      }
+
+      return res.status(409).json({
+        message: "An account with those details already exists.",
+      });
+    }
+
     res.status(500).json({
-      message: "Registration failed",
-      error: error.message,
+      message: "Registration failed. Please try again.",
     });
   }
 }
@@ -59,40 +103,72 @@ async function register(req, res) {
 // LOGIN
 // =====================================================
 async function login(req, res) {
-  try {
-    const { email, password } = req.body;
+  // Debug logs: actual password is never printed
+  console.log("LOGIN BODY FIELDS:", Object.keys(req.body || {}));
+  console.log(
+    "IDENTIFIER RECEIVED:",
+    Boolean(req.body?.identifier || req.body?.email || req.body?.mobile_number)
+  );
+  console.log("PASSWORD RECEIVED:", Boolean(req.body?.password));
 
-    // Validate input
-    if (!email || !password) {
+  try {
+    const {
+      identifier: submittedIdentifier,
+      email,
+      mobile_number: submittedMobileNumber,
+      password,
+    } = req.body;
+
+    const identifier =
+      submittedIdentifier ?? email ?? submittedMobileNumber;
+
+    const normalizedIdentifier = normalizeLoginIdentifier(identifier);
+
+    if (
+      !normalizedIdentifier ||
+      typeof password !== "string" ||
+      !password
+    ) {
       return res.status(400).json({
-        message: "Email and password are required",
+        message:
+          "Enter a valid email address or mobile number and your password.",
       });
     }
 
-    // Find user
-    const result = await pool.query(
-      "SELECT * FROM users WHERE email = $1",
-      [email]
-    );
+    const query =
+      normalizedIdentifier.type === "email"
+        ? `SELECT id, name, email, mobile_number, password
+           FROM users
+           WHERE LOWER(email) = $1
+           LIMIT 1`
+        : `SELECT id, name, email, mobile_number, password
+           FROM users
+           WHERE mobile_number = $1
+           LIMIT 1`;
+
+    const result = await pool.query(query, [
+      normalizedIdentifier.value,
+    ]);
 
     if (result.rows.length === 0) {
       return res.status(401).json({
-        message: "Invalid email or password",
+        message: "Invalid email/mobile number or password.",
       });
     }
 
     const user = result.rows[0];
 
-    // Compare password
-    const passwordMatch = await bcrypt.compare(password, user.password);
+    const passwordMatch = await bcrypt.compare(
+      password,
+      user.password
+    );
 
     if (!passwordMatch) {
       return res.status(401).json({
-        message: "Invalid email or password",
+        message: "Invalid email/mobile number or password.",
       });
     }
 
-    // Create JWT
     const token = jwt.sign(
       {
         id: user.id,
@@ -111,14 +187,14 @@ async function login(req, res) {
         id: user.id,
         name: user.name,
         email: user.email,
+        mobile_number: user.mobile_number,
       },
     });
   } catch (error) {
     console.error("Login error:", error);
 
     res.status(500).json({
-      message: "Login failed",
-      error: error.message,
+      message: "Login failed. Please try again.",
     });
   }
 }

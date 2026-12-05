@@ -3,7 +3,8 @@ const router = express.Router();
 
 const authenticateToken = require("../middleware/authMiddleware");
 const {
-  getAllBookings,
+  getBookings,
+  getBookingAvailability,
   getMyBookings,
   createBooking,
   cancelBooking,
@@ -16,7 +17,8 @@ const {
 //   PATCH  /api/bookings/:id/cancel
 //   GET    /api/my-bookings   (sibling path, not nested under /bookings)
 
-router.get("/bookings", getAllBookings);
+router.get("/bookings", authenticateToken, getBookings);
+router.get("/booking-availability", getBookingAvailability);
 router.post("/bookings", authenticateToken, createBooking);
 router.patch("/bookings/:id/cancel", authenticateToken, cancelBooking);
 router.get("/my-bookings", authenticateToken, getMyBookings);

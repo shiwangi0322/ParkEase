@@ -1,9 +1,9 @@
 const pool = require("../db");
 
 // =====================================================
-// GET ALL BOOKINGS
+// GET BOOKINGS FOR THE AUTHENTICATED USER
 // =====================================================
-async function getAllBookings(req, res) {
+async function getBookings(req, res) {
   try {
     const result = await pool.query(
       `
@@ -29,8 +29,10 @@ async function getAllBookings(req, res) {
       JOIN slots s ON b.slot_id = s.id
       JOIN lots l ON s.lot_id = l.id
       LEFT JOIN vehicles v ON b.vehicle_id = v.id
+      WHERE b.user_id = $1
       ORDER BY b.id DESC;
-      `
+      `,
+      [req.user.id]
     );
 
     res.json(result.rows);
@@ -39,6 +41,27 @@ async function getAllBookings(req, res) {
 
     res.status(500).json({
       message: "Failed to fetch bookings",
+      error: error.message,
+    });
+  }
+}
+
+async function getBookingAvailability(req, res) {
+  try {
+    const result = await pool.query(
+      `
+      SELECT slot_id, booking_date, start_time, end_time, status
+      FROM bookings
+      WHERE status = 'confirmed'
+      `
+    );
+
+    res.json(result.rows);
+  } catch (error) {
+    console.error("Error fetching booking availability:", error);
+
+    res.status(500).json({
+      message: "Failed to fetch booking availability",
       error: error.message,
     });
   }
@@ -317,7 +340,8 @@ async function cancelBooking(req, res) {
 }
 
 module.exports = {
-  getAllBookings,
+  getBookings,
+  getBookingAvailability,
   getMyBookings,
   createBooking,
   cancelBooking,

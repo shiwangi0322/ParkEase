@@ -146,6 +146,11 @@ export const getSlots = () =>
 
 export const getBookings = () =>
   request("/api/bookings", {
+    auth: true,
+  });
+
+export const getBookingAvailability = () =>
+  request("/api/booking-availability", {
     auth: false,
   });
 
@@ -221,13 +226,12 @@ export const deleteVehicle = (id) =>
    RAZORPAY PAYMENT
 ===================================================== */
 
-export const createPaymentOrder = async (booking_id, amount) => {
+export const createPaymentOrder = async (booking_id) => {
   return request("/api/payment/create-order", {
     method: "POST",
     auth: true,
     body: {
       booking_id,
-      amount,
     },
   });
 };

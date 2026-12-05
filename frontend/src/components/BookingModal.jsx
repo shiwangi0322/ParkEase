@@ -752,10 +752,7 @@ function BookingModal({
       !payment?.order?.id ||
       String(payment.bookingId) !== String(bookingId)
     ) {
-      const response = await createPaymentOrder(
-        bookingId,
-        estimatedPrice
-      );
+      const response = await createPaymentOrder(bookingId);
 
       if (!response?.order?.id) {
         throw new Error("Unable to create payment order.");
